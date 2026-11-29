@@ -24,7 +24,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fuse libfuse2 librsvg2-bin libvlc-dev vlc-plugin-base libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-util1 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 libxcb-glx0 libxcb-xinerama0 libxcb-xinput0 libxcb-dri3-0 libxcb-sync1 libxcb-present0
+          sudo apt-get install -y --no-install-recommends fuse libfuse2 librsvg2-bin libvlc-dev vlc-plugin-base libx11-xcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-util1 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 libxcb-glx0 libxcb-xinerama0 libxcb-xinput0 libxcb-dri3-0 libxcb-sync1 libxcb-present0 libegl1 libgl1 libglx0 libgbm1 libopengl0
           sudo rm -rf /var/lib/apt/lists/*
 
       - name: Install Python dependencies
@@ -154,24 +154,17 @@ jobs:
           APPRUN
           chmod +x AppDir/AppRun
 
-      - name: Download AppImage tools
+      - name: Download appimagetool
         run: |
           set -euo pipefail
-          curl -fsSL -o linuxdeploy.AppImage https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
           curl -fsSL -o appimagetool.AppImage https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x linuxdeploy.AppImage appimagetool.AppImage
+          chmod +x appimagetool.AppImage
 
-      - name: Bundle dependencies and create AppImage
+      - name: Create AppImage
         env:
           ARCH: x86_64
         run: |
           set -euo pipefail
-          find AppDir/usr/bin/MusicVers -type f -name '*.so*' -print > libs.txt
-          if [ -f /usr/lib/x86_64-linux-gnu/libvlc.so.5 ]; then
-            echo /usr/lib/x86_64-linux-gnu/libvlc.so.5 >> libs.txt
-          fi
-          LIB_ARGS=$(sed 's/^/--library /' libs.txt | paste -sd ' ' -)
-          ./linuxdeploy.AppImage --appimage-extract-and-run --appdir AppDir --executable AppDir/usr/bin/MusicVers/MusicVers --desktop-file AppDir/musicvers.desktop --icon-file AppDir/usr/share/icons/hicolor/256x256/apps/musicvers.png $LIB_ARGS
           ./appimagetool.AppImage --appimage-extract-and-run AppDir MusicVers-v1.1.3-x86_64.AppImage
           ls -lh MusicVers-v1.1.3-x86_64.AppImage
 
