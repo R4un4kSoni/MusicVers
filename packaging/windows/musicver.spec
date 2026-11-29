@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller recipe for the MusicVer v1.0.0 Windows executable.
+"""PyInstaller recipe for the MusicVer v1.1.2 Windows executable.
 
 Build from the project root:
 

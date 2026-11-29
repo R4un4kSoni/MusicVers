@@ -1748,3 +1748,15 @@ input[type="text"]:focus, input[type="search"]:focus { border-color: rgba(var(--
   .player-extra { grid-column: 2; grid-row: 1; }
   .player-track { min-width: 0; }
 }
+
+@media (max-width: 480px) {
+  .stage-top { height: 64px; }
+  .stage-top__left .wordmark,
+  .stage-top .crumb,
+  .stage-top .status-pill { display: none; }
+  .stage-top__left { flex: 1; min-width: 0; }
+  .stage-top__right { gap: 8px; margin-left: auto; min-width: 0; }
+  .stage-top__right .round-icon,
+  .stage-top__right .top-menu__toggle,
+  .stage-top__right .top-avatar { width: 36px; height: 36px; min-width: 36px; }
+}

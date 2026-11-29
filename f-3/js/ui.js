@@ -39,8 +39,18 @@
     registry[key] = item;
     return key;
   }
-  function image(url, alt) {
-    return '<img src="' + esc(url || D.coverFor(alt, alt)) + '" alt="' + esc(alt || '') + '" loading="lazy">';
+  function image(url, alt, round, meta, type, eager) {
+    if (MV.artwork) {
+      return MV.artwork.markup(url, alt || 'Music', round, meta || url, type, eager);
+    }
+    const label = alt || 'Music';
+    const src = D.normalizeCover
+      ? D.normalizeCover(url, label, label, round)
+      : (url || D.coverFor(label, label, round));
+    return '<img class="cover-image" src="' + esc(src) + '" alt="' + esc(label) + '"' +
+      ' data-cover-alt="' + esc(label) + '"' +
+      (round ? ' data-cover-round="true"' : '') +
+      ' loading="lazy" decoding="async">';
   }
   function fmt(seconds) {
     const value = Math.max(0, Number(seconds) || 0);
@@ -328,7 +338,7 @@
     ].join(' ').replace(/\s+/g, ' ').trim();
 
     return '<article class="' + classes + '" tabindex="0" role="button" data-action="' + action + '" data-key="' + key + '" data-tilt aria-label="' + (opensDetails ? 'Open ' : 'Play ') + esc(title) + '">' +
-      '<div class="media-card__art">' + image(item.cover, title) +
+      '<div class="media-card__art">' + image(item.cover, title, isArtist, item, type) +
       '<span class="media-card__shine"></span>' +
       '<button class="media-card__play" aria-label="' + (opensDetails ? 'Open details' : 'Play') + '">' + (opensDetails ? '↗' : '▶') + '</button>' +
       (type === 'album'
@@ -358,7 +368,7 @@
     const current = MV.player.state.current && String(MV.player.state.current.id) === String(song.id);
     return '<article class="song-row ' + (current ? 'is-current' : '') + '" tabindex="0" role="button" data-action="' + (settings.action || 'play-song') + '" data-key="' + key + '">' +
       '<span class="song-row__index">' + String(index + 1).padStart(2, '0') + '</span>' +
-      '<div class="song-row__art">' + image(song.cover, song.title) + '</div>' +
+      '<div class="song-row__art">' + image(song.cover, song.title, false, song, 'song') + '</div>' +
       '<div class="song-row__copy"><strong>' + esc(song.title) + '</strong><span>' + esc(song.artist) + '</span></div>' +
       (settings.inPlaylist
         ? '<button class="song-row__more" data-action="playlist-remove-song" data-key="' + key + '" aria-label="Remove from playlist" title="Remove from playlist">×</button>'
@@ -415,7 +425,7 @@
     const title = type === 'artist' ? (item.name || item.title) : item.title;
     const action = type === 'artist' ? 'open-artist' : 'open-album';
     return '<button class="mini-tile ' + (type === 'artist' ? 'mini-tile--artist' : '') + '" data-action="' + action + '" data-key="' + key + '">' +
-      image(item.cover, title) + '<span class="mini-tile__copy"><strong>' + esc(title) + '</strong>' +
+      image(item.cover, title, type === 'artist', item, type) + '<span class="mini-tile__copy"><strong>' + esc(title) + '</strong>' +
       '<small>' + esc(type === 'artist' ? 'Artist' : (item.artist || 'Album')) + '</small></span></button>';
   }
 
@@ -429,7 +439,7 @@
       : '<span>Artist · tap to explore</span>';
 
     return '<article class="artist-row" tabindex="0" role="button" data-action="open-artist" data-key="' + key + '" aria-label="Open ' + esc(name) + '">' +
-      '<div class="artist-row__art">' + image(artist.cover, name) + '</div>' +
+      '<div class="artist-row__art">' + image(artist.cover, name, true, artist, 'artist') + '</div>' +
       '<div class="artist-row__copy"><strong>' + esc(name) + '</strong>' + listeners + '</div>' +
       '<div class="artist-row__top">' +
       (topSong
@@ -447,10 +457,18 @@
   function renderHero() {
     const track = el('hero-track');
     if (!track) return;
-    track.innerHTML = D.heroes.map((slide, index) =>
-      '<div class="hero-slide ' + (index === 0 ? 'is-current' : '') + '">' +
-      '<img class="hero-slide__art" src="' + esc(slide.cover) + '" alt="">' +
-      '<span class="hero-slide__orb"></span></div>').join('');
+    track.innerHTML = D.heroes.map((slide, index) => {
+      // Hero copy is a tagline, not searchable metadata. Use the linked song or
+      // album so artwork matching can find a verified cover before the default.
+      const linked = (slide.songId && D.getSong && D.getSong(slide.songId)) ||
+        (slide.albumId && D.getAlbum && D.getAlbum(slide.albumId)) || slide;
+      const artType = slide.albumId ? 'album' : 'song';
+      const label = String(slide.title || 'Music').replace(/<[^>]*>/g, '');
+      return '<div class="hero-slide ' + (index === 0 ? 'is-current' : '') + '">' +
+        image(linked.cover || slide.cover, label, false, linked, artType, true) +
+        '<span class="hero-slide__orb"></span></div>';
+    }).join('');
+    track.querySelectorAll('img').forEach((img) => img.classList.add('hero-slide__art'));
     el('hero-dots').innerHTML = D.heroes.map((slide, index) =>
       '<button class="hero-dot ' + (index === 0 ? 'is-current' : '') + '" data-hero="' + index + '" aria-label="Slide ' + (index + 1) + '"></button>').join('');
     setHero(0);
@@ -614,7 +632,7 @@
   function playlistCard(playlist) {
     const key = ref(playlist);
     return '<article class="playlist-card" tabindex="0" role="button" data-action="open-playlist" data-key="' + key + '">' +
-      '<div class="playlist-card__art">' + (playlist.cover ? image(playlist.cover, playlist.name) : '♪') + '</div>' +
+      '<div class="playlist-card__art">' + (playlist.cover ? image(playlist.cover, playlist.name, false, playlist, 'playlist') : '♪') + '</div>' +
       '<div class="playlist-card__meta"><strong>' + esc(playlist.name) + '</strong><small>' + playlist.songs.length + ' songs · Playlist</small></div>' +
       '<button class="playlist-card__menu" data-action="playlist-menu" data-key="' + key + '" aria-label="Playlist options">···</button></article>';
   }
@@ -622,7 +640,7 @@
   function savedCard(album) {
     const key = ref(album);
     return '<article class="playlist-card" tabindex="0" role="button" data-action="open-album" data-key="' + key + '">' +
-      '<div class="playlist-card__art">' + image(album.cover, album.title) + '</div>' +
+      '<div class="playlist-card__art">' + image(album.cover, album.title, false, album, 'album') + '</div>' +
       '<div class="playlist-card__meta"><strong>' + esc(album.title) + '</strong><small>' + esc(album.artist || 'Album') + '</small></div>' +
       '<button class="playlist-card__menu" data-action="remove-saved" data-key="' + key + '" aria-label="Remove saved album">×</button></article>';
   }
@@ -659,7 +677,7 @@
     const playlist = MV.store.getPlaylist(MV.currentPlaylistId);
     if (!playlist) { navigate('library'); return; }
     const cover = el('playlist-head-cover');
-    cover.innerHTML = playlist.cover ? image(playlist.cover, playlist.name) : '♪';
+    cover.innerHTML = playlist.cover ? image(playlist.cover, playlist.name, false, playlist, 'playlist') : '♪';
     cover.style.backgroundImage = playlist.cover ? 'none' : '';
     el('playlist-head-title').textContent = playlist.name;
     el('playlist-head-meta').textContent = playlist.songs.length + ' songs · Created on this device';
@@ -836,7 +854,7 @@
     if (MV.albumReturnPage === 'album') MV.albumReturnPage = 'home';
     MV.albumState = { album, tracks: [], busy: true };
 
-    el('album-head-cover').innerHTML = image(album.cover, album.title || 'Album');
+    el('album-head-cover').innerHTML = image(album.cover, album.title || 'Album', false, album, 'album');
     el('album-head-title').textContent = album.title || 'Album';
     el('album-head-meta').textContent = 'Loading tracks…';
     el('album-songs').innerHTML = '<div class="skeleton" style="height:62px;margin-bottom:6px"></div>' +
@@ -856,7 +874,7 @@
     const album = state.album;
     const tracks = state.tracks || [];
 
-    el('album-head-cover').innerHTML = image(album.cover, album.title || 'Album');
+    el('album-head-cover').innerHTML = image(album.cover, album.title || 'Album', false, album, 'album');
     el('album-head-title').textContent = album.title || 'Album';
     el('album-head-meta').textContent = state.busy
       ? 'Loading tracks…'
@@ -921,8 +939,7 @@
 
     el('artist-hero').innerHTML =
       '<div class="artist-hero__portrait">' +
-      '<img class="artist-hero__cover" src="' + esc(artist.cover || state.artist.cover || D.coverFor(name, name, true)) +
-      '" alt="' + esc(name) + '">' +
+      image(artist.cover || state.artist.cover, name, true, artist, 'artist', true) +
       '<p class="artist-hero__note"><span>IN FOCUS</span>' +
       'A closer look at the songs, releases and sound behind ' + esc(name) + '.</p>' +
       '</div>' +
@@ -936,6 +953,7 @@
       '<button class="btn btn--dark" id="artist-hero-play"><span>▶</span> Play popular</button>' +
       '<button class="btn btn--outline" id="artist-hero-queue">＋ Queue popular</button>' +
       '</div></div>';
+    el('artist-hero').querySelectorAll('img').forEach((img) => img.classList.add('artist-hero__cover'));
 
     const heroPlay = el('artist-hero-play');
     if (heroPlay) heroPlay.onclick = () => {
@@ -1007,7 +1025,7 @@
     player.classList.toggle('is-playing', snap.playing);
     const track = snap.current;
     const cover = el('player-cover');
-    cover.innerHTML = track ? image(track.cover, track.title) : '♪';
+    cover.innerHTML = track ? image(track.cover, track.title, false, track, 'song', true) : '♪';
     el('player-title').textContent = track ? track.title : 'Nothing playing';
     el('player-artist').textContent = track ? track.artist : 'Choose a song to begin';
     el('main-play').textContent = snap.playing ? '❚❚' : '▶';
@@ -1050,6 +1068,7 @@
     el('seek').setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
     el('current-time').textContent = fmt(snap.elapsed);
     el('total-time').textContent = fmt(snap.duration);
+    if (MV.lyrics) MV.lyrics.sync(snap);
 
     el('flow-progress-fill').style.width = pct;
     el('flow-progress-knob').style.left = pct;
@@ -1067,7 +1086,7 @@
     if (now) {
       if (snap.current) {
         now.innerHTML =
-          '<div class="queue-now__art">' + (snap.current.cover ? image(snap.current.cover, snap.current.title) : '♪') + '</div>' +
+          '<div class="queue-now__art">' + (snap.current.cover ? image(snap.current.cover, snap.current.title, false, snap.current, 'song') : '♪') + '</div>' +
           '<div class="queue-now__copy"><p class="eyebrow">NOW PLAYING</p>' +
           '<strong>' + esc(snap.current.title) + '</strong><span>' + esc(snap.current.artist) + '</span></div>' +
           '<span class="queue-now__bars' + (snap.playing ? ' is-playing' : '') + '" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
@@ -1088,7 +1107,7 @@
       snap.queue.map((song, index) => {
         return '<article class="queue-item ' + (index === snap.index ? 'is-current' : '') + '">' +
           '<span class="queue-item__num">' + String(index + 1).padStart(2, '0') + '</span>' +
-          '<div class="queue-item__art">' + image(song.cover, song.title) + '</div>' +
+          '<div class="queue-item__art">' + image(song.cover, song.title, false, song, 'song') + '</div>' +
           '<button class="queue-item__copy" data-action="queue-play" data-index="' + index + '">' +
           '<strong>' + esc(song.title) + '</strong><span>' + esc(song.artist) + '</span></button>' +
           (song.duration ? '<span class="queue-item__time">' + fmt(song.duration) + '</span>' : '') +
@@ -1096,8 +1115,6 @@
           '</article>';
       }).join('');
   }
-
-  let lastFlowTrack = null;
 
   function renderFlow(snap) {
     const track = snap && snap.current;
@@ -1110,8 +1127,9 @@
     el('flow-title').textContent = track.title;
     el('flow-artist').textContent = track.artist;
     el('flow-album').textContent = track.album || '';
-    el('flow-cover').innerHTML = image(track.cover, track.title);
-    el('flow-bg').style.backgroundImage = 'url("' + String(track.cover).replace(/"/g, '%22') + '")';
+    el('flow-cover').innerHTML = image(track.cover, track.title, false, track, 'song', true);
+    if (MV.artwork) MV.artwork.background(el('flow-bg'), track, 'song');
+    else el('flow-bg').style.backgroundImage = 'url("' + String(track.cover).replace(/"/g, '%22') + '")';
 
     const liked = MV.store.isLiked(track.id);
     const like = el('flow-like');
@@ -1123,15 +1141,6 @@
     el('flow-save').textContent = saved ? '✓ Saved' : '↓ Save album';
     el('flow-save').classList.toggle('is-on', saved);
 
-    if (lastFlowTrack !== track.id) {
-      lastFlowTrack = track.id;
-      el('flow-note').textContent = 'Let the room disappear for a while.';
-      MV.api.lyrics(track.id).then((lyrics) => {
-        if (lyrics && lastFlowTrack === track.id) {
-          el('flow-note').textContent = '“' + lyrics.slice(0, 160) + '”';
-        }
-      });
-    }
   }
 
   function openFlow() {
@@ -1149,7 +1158,7 @@
   /* ---------------- navigation ---------------- */
 
   function navigate(page) {
-    const names = { home: 'HOME', library: 'LIBRARY', discover: 'DISCOVER', account: 'ACCOUNT', playlist: 'YOUR PLAYLIST', album: 'ALBUM', artist: 'ARTIST', report: 'REPORT' };
+    const names = { home: 'HOME', library: 'LIBRARY', discover: 'DISCOVER', account: 'ACCOUNT', advanced: 'ADVANCE SETTINGS', playlist: 'YOUR PLAYLIST', album: 'ALBUM', artist: 'ARTIST', report: 'REPORT' };
     document.querySelectorAll('.page').forEach((section) =>
       section.classList.toggle('is-active', section.id === 'page-' + page));
     document.querySelectorAll('.island-tab').forEach((tab) =>
@@ -1158,6 +1167,7 @@
     document.querySelector('.stage').scrollTop = 0;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (page === 'library') renderLibrary();
+    if (page === 'advanced') renderAdvanced();
     if (page === 'playlist') renderPlaylistDetail();
     if (page === 'album') renderAlbum();
     el('island').classList.remove('is-open');
@@ -1388,6 +1398,7 @@
       const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName);
       if (event.key === 'Escape') {
         if (!el('modal-root').hidden) closeModal();
+        else if (MV.lyrics && MV.lyrics.isOpen()) MV.lyrics.close();
         else if (el('flow').classList.contains('is-open')) closeFlow();
         else if (!el('queue-drawer').hidden) closeQueue();
         return;
@@ -1452,7 +1463,10 @@
     };
     el('player-cover').onclick = () => openFlow();
     el('top-flow').onclick = () => openFlow();
-    el('flow-launch').onclick = () => openFlow();
+    const lyricsLaunch = el('lyrics-launch');
+    if (lyricsLaunch) lyricsLaunch.onclick = () => MV.lyrics.toggle();
+    const flowLyrics = el('flow-lyrics-open');
+    if (flowLyrics) flowLyrics.onclick = () => { closeFlow(); MV.lyrics.open(); };
     el('flow-close').onclick = closeFlow;
     el('flow').addEventListener('dblclick', (event) => { if (event.target === el('flow')) closeFlow(); });
     el('player').addEventListener('dblclick', (event) => {
@@ -1611,6 +1625,18 @@
       document.body.classList.toggle('no-ambience', !event.target.checked);
     };
     el('setting-history').onchange = (event) => MV.store.setProfile('rememberSearches', event.target.checked);
+
+    const lyricsSpeed = el('setting-lyrics-speed');
+    if (lyricsSpeed) {
+      lyricsSpeed.addEventListener('input', () => updateLyricsSpeedLabel(lyricsSpeed.value));
+      lyricsSpeed.addEventListener('change', () => {
+        const speed = Math.min(2.4, Math.max(0.6, Number(lyricsSpeed.value) || 1));
+        MV.store.setProfile('lyricsSwitchSpeed', Number(speed.toFixed(1)));
+        updateLyricsSpeedLabel(speed);
+      });
+      updateLyricsSpeedLabel(lyricsSpeed.value);
+    }
+
     el('clear-searches').onclick = () => { MV.store.clearRecentSearches(); toast('Recent searches cleared.'); };
     el('clear-history').onclick = () => {
       confirmModal('Clear listening history?', 'Recently played items will be removed.', 'Clear', () => {
@@ -1781,12 +1807,31 @@
 
   /* ---------------- account + render all ---------------- */
 
+  function updateLyricsSpeedLabel(value) {
+    const node = el('lyrics-speed-value');
+    if (!node) return;
+    const speed = Math.min(2.4, Math.max(0.6, Number(value) || 1));
+    const seconds = (0.9 / speed).toFixed(2).replace(/\.?0+$/, '') + 's';
+    node.textContent = speed.toFixed(1) + '× · ' + seconds + ' morph';
+  }
+
+  function renderAdvanced() {
+    const input = el('setting-lyrics-speed');
+    if (!input) return;
+    const profile = MV.store.state.profile;
+    const raw = Number(profile.lyricsSwitchSpeed);
+    const speed = Number.isFinite(raw) && raw > 0 ? Math.min(2.4, Math.max(0.6, raw)) : 1;
+    input.value = speed.toFixed(1);
+    updateLyricsSpeedLabel(speed);
+  }
+
   function renderAccount() {
     const profile = MV.store.state.profile;
     const initial = (profile.name || 'M').charAt(0).toUpperCase();
     el('profile-name').value = profile.name || '';
     if (profile.picture) {
-      const picture = '<img src="' + esc(profile.picture) + '" alt="Profile picture">';
+      const picture = image(profile.picture, 'Profile picture', true,
+        { picture: profile.picture, name: profile.name }, 'artist', true);
       el('account-avatar').innerHTML = picture;
       el('top-avatar').innerHTML = picture;
     } else {
@@ -1828,10 +1873,12 @@
   }
 
   function init() {
+    if (MV.artwork) MV.artwork.init();
     initIsland();
     initSeeking();
     initTilt();
     initEvents();
+    if (MV.lyrics) MV.lyrics.init();
     renderHero();
     startHero();
     renderGenres();
@@ -1850,11 +1897,13 @@
       renderHome();
       renderLibrary();
       updatePlayer(MV.player.snapshot());
+      const active = document.querySelector('.page.is-active');
+      if (active && active.id === 'page-advanced') renderAdvanced();
     });
   }
 
   MV.ui = {
-    init, renderAll, renderHome, renderLibrary, renderAccount, renderGenres,
+    init, renderAll, renderHome, renderLibrary, renderAccount, renderAdvanced, renderGenres,
     renderPlaylistDetail, renderResults, renderRecentSearches,
     updatePlayer, updateProgress, renderQueue, renderFlow,
     navigate, setLibraryTab, openPlaylist, openAlbum, renderAlbum, openArtist, openFlow, closeFlow,

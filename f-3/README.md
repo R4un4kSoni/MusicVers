@@ -43,8 +43,11 @@ playback progress is simulated.
 - **Dark mode** — use the moon button in the header or the Account switch. The
   layout breaks into squares and each tile flips to the new theme. Your choice
   is saved by the Python backend.
-- **Flow State** — double-click the player (or press the expand button) for a
+- **Flow State** — double-click the player (or use the top menu) for a
   full-screen immersive now-playing view.
+- **Lyrics** — press the microphone button in the player for time-synced lyrics.
+  The active line grows sharp while nearby lines shrink and blur; tap any line
+  to jump to that part of the song.
 
 ## Files
 

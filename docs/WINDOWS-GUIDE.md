@@ -1,4 +1,4 @@
-# MusicVer v1.0.0 — Windows guide
+# MusicVer v1.1.2 — Windows guide
 
 This guide is for the ready-to-run Windows build. You do **not** need Python to
 use the downloaded app.
@@ -7,10 +7,10 @@ use the downloaded app.
 
 1. Open the repository's **Releases** page:
    <https://github.com/R4un4kSoni/MusicVers/releases>
-2. Find release **v1.0.0**.
+2. Find release **v1.1.2**.
 3. Download either:
    - **MusicVer.exe** — the single-file app, or
-   - **MusicVer-v1.0.0-windows.zip** — the app plus this guide and the
+   - **MusicVer-v1.1.2-windows.zip** — the app plus this guide and the
      dependency list.
 
 The `.exe` is a 64-bit Windows application.

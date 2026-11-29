@@ -5,7 +5,7 @@
 **A beautiful local-first music player for desktop and browser.**
 
 [![Live web app](https://img.shields.io/badge/Live-Web%20App-7C5CFC?style=for-the-badge)](https://r4un4ksoni.github.io/MusicVers/)
-[![Windows release](https://img.shields.io/badge/Download-Windows%20v1.0.0-0EA5E9?style=for-the-badge)](https://github.com/R4un4kSoni/MusicVers/releases)
+[![Windows release](https://img.shields.io/badge/Download-Windows%20v1.1.2-0EA5E9?style=for-the-badge)](https://github.com/R4un4kSoni/MusicVers/releases)
 [![Docs](https://img.shields.io/badge/Docs-Guides-111827?style=for-the-badge)](docs/WEB-GUIDE.md)
 
 Built with **Python**, **pywebview**, **VLC** and a glassy SPA called **musicVer**.
@@ -31,7 +31,7 @@ Built with **Python**, **pywebview**, **VLC** and a glassy SPA called **musicVer
 | I want to… | Go here |
 | --- | --- |
 | Try it instantly | [Open the web app](https://r4un4ksoni.github.io/MusicVers/) |
-| Get the Windows app | [Download v1.0.0](https://github.com/R4un4kSoni/MusicVers/releases) |
+| Get the Windows app | [Download v1.1.2](https://github.com/R4un4kSoni/MusicVers/releases) |
 | Run from source | [Quick start](#quick-start) |
 | Understand the web build | [Web guide](docs/WEB-GUIDE.md) |
 | Build the Windows app | [Build guide](docs/BUILD-WINDOWS.md) |
@@ -131,10 +131,10 @@ The frontend never imports Python directly. Calls are wrapped by `f-3/js/api.js`
 
 ## Windows release
 
-The prebuilt **v1.0.0** release is on [GitHub Releases](https://github.com/R4un4kSoni/MusicVers/releases):
+The prebuilt **v1.1.2** release is on [GitHub Releases](https://github.com/R4un4kSoni/MusicVers/releases):
 
 - `MusicVer.exe` — single-file 64-bit app.
-- `MusicVer-v1.0.0-windows.zip` — app, guide and dependency list.
+- `MusicVer-v1.1.2-windows.zip` — app, guide and dependency list.
 
 Install **64-bit VLC** first. A first-run SmartScreen warning is expected because the build is not code-signed. See the [Windows guide](docs/WINDOWS-GUIDE.md) for details.
 

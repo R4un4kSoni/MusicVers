@@ -1,6 +1,6 @@
 # Building the Windows release
 
-The repository ships everything needed to reproduce the v1.0.0 Windows build.
+The repository ships everything needed to reproduce the v1.1.2 Windows build.
 
 ## Layout
 

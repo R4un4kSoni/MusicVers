@@ -1506,6 +1506,69 @@ class NeonWaveAPI:
                 "error": str(error),
             }
 
+    def get_synced_lyrics(self, title, artist="", duration=0):
+        """Return time-synced LRC lyrics from LRCLIB for the current metadata.
+
+        LRCLIB is a metadata source only. The returned text is rendered in the
+        lyrics view and never affects which audio stream is played.
+        """
+
+        track = str(title or "").strip()
+        artist = str(artist or "").strip()
+        if not track:
+            return {"success": False, "error": "A track title is required."}
+
+        headers = {"User-Agent": "musicVer/1.1 (lyrics metadata)"}
+        try:
+            params = {"track_name": track}
+            if artist:
+                params["artist_name"] = artist
+            response = requests.get(
+                "https://lrclib.net/api/get", params=params, headers=headers, timeout=8
+            )
+            data = response.json() if response.ok else None
+
+            if not isinstance(data, dict):
+                term = track + (" " + artist if artist else "")
+                search = requests.get(
+                    "https://lrclib.net/api/search",
+                    params={"q": term}, headers=headers, timeout=8,
+                )
+                results = search.json() if search.ok else []
+                if not isinstance(results, list) or not results:
+                    return {"success": False, "error": "Lyrics not found."}
+                try:
+                    wanted = float(duration or 0)
+                except (TypeError, ValueError):
+                    wanted = 0
+                data = next(
+                    (item for item in results if isinstance(item, dict)
+                     and wanted and item.get("duration")
+                     and abs(float(item["duration"]) - wanted) < 12),
+                    results[0] if isinstance(results[0], dict) else None,
+                )
+                if not isinstance(data, dict):
+                    return {"success": False, "error": "Lyrics not found."}
+
+            synced = data.get("syncedLyrics") or ""
+            plain = data.get("plainLyrics") or ""
+            if not isinstance(synced, str):
+                synced = ""
+            if not isinstance(plain, str):
+                plain = ""
+            return {
+                "success": True,
+                "available": bool(synced or plain),
+                "syncedLyrics": synced,
+                "plainLyrics": plain,
+                "source": "LRCLIB",
+                "trackName": data.get("trackName") or track,
+                "artistName": data.get("artistName") or artist,
+                "duration": data.get("duration") or 0,
+            }
+        except Exception as error:
+            return {"success": False, "error": str(error)}
+
     def download_jiosaavn_track(self, track_id, quality="320kbps"):
         """Save a JioSaavn track into the local library for offline playback."""
 

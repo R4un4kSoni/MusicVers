@@ -12,8 +12,9 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/layout.css?v=1150">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/lyrics.css">
 </head>
 
 <body>
@@ -513,6 +514,13 @@
               </div>
             </div>
 
+            <div class="account-card account-card--advanced">
+              <p class="eyebrow">FINE TUNING</p>
+              <h3>Advance settings</h3>
+              <p class="field-note">Fine-tune the little details, starting with how your lyrics move.</p>
+              <button class="btn btn--dark" data-nav="advanced">Open Advance settings ↗</button>
+            </div>
+
             <div class="account-card">
               <p class="eyebrow">LOOK &amp; FEEL</p>
               <h3>Make it yours</h3>
@@ -550,8 +558,35 @@
               <div class="soon-grid">
                 <div class="soon-item"><span>☁</span><strong>Cloud sync</strong><small>Coming soon</small></div>
                 <div class="soon-item"><span>◉</span><strong>Connected devices</strong><small>Coming soon</small></div>
-                <div class="soon-item"><span>✎</span><strong>Lyrics studio</strong><small>Coming soon</small></div>
+                <div class="soon-item"><span>🧾</span><strong>Focus Mode</strong><small>Coming soon</small></div>
                 <div class="soon-item"><span>◎</span><strong>Equaliser</strong><small>Coming soon</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------------- ADVANCE SETTINGS ---------------- -->
+        <section class="page" id="page-advanced" data-page="advanced">
+          <button class="back-btn" data-nav="account">← Back to Account</button>
+          <div class="page-intro page-intro--tight">
+            <p class="eyebrow">FINE TUNING</p>
+            <h1>Advance <em>settings.</em></h1>
+            <p class="page-intro__sub">Small controls for the way your music feels.</p>
+          </div>
+
+          <div class="account-grid">
+            <div class="account-card">
+              <p class="eyebrow">LYRICS</p>
+              <h3>Lyrics switch speed</h3>
+              <p class="field-note">Choose how quickly the focus moves onto the next line near the end of the current one. Move right for a faster switch.</p>
+              <div class="setting-range">
+                <label class="field-label" for="setting-lyrics-speed">Switch speed</label>
+                <div class="setting-range__row">
+                  <span>Slow</span>
+                  <input type="range" id="setting-lyrics-speed" min="0.6" max="2.4" step="0.1" value="1" aria-describedby="lyrics-speed-value">
+                  <span>Fast</span>
+                </div>
+                <p class="setting-range__value" id="lyrics-speed-value">1.0× · 0.9s morph</p>
               </div>
             </div>
           </div>
@@ -594,7 +629,16 @@
         <button class="control" id="queue-toggle" aria-label="Queue" title="Queue">☷</button>
         <button class="control" id="volume-icon" aria-label="Mute" title="Mute">◖</button>
         <input type="range" id="volume" min="0" max="100" value="70" aria-label="Volume">
-        <button class="control control--flow" id="flow-launch" aria-label="Flow State" title="Flow State">⤢</button>
+        <button class="control control--lyrics" id="lyrics-launch" aria-label="Lyrics" title="Lyrics" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7.5" y="2.5" width="6" height="10.5" rx="3"></rect>
+            <path d="M4.5 10a6 6 0 0 0 12 0"></path>
+            <path d="M10.5 16v4.5"></path>
+            <rect class="mic-wave mic-wave--1" x="15.4" y="11.5" width="1.6" height="5.5" rx=".8" stroke="none"></rect>
+            <rect class="mic-wave mic-wave--2" x="18.2" y="9.5" width="1.6" height="7.5" rx=".8" stroke="none"></rect>
+            <rect class="mic-wave mic-wave--3" x="21" y="12.5" width="1.6" height="4.5" rx=".8" stroke="none"></rect>
+          </svg>
+        </button>
       </div>
 
       <div class="player-wave" aria-hidden="true">
@@ -654,8 +698,40 @@
             <button id="flow-queue">☷ Queue</button>
           </div>
           <p class="flow-note" id="flow-note">Let the room disappear for a while.</p>
+          <button class="flow-lyrics-open" id="flow-lyrics-open">See synced lyrics →</button>
         </div>
       </div>
+    </div>
+
+    <!-- ============ interactive lyrics ============ -->
+    <div class="lyrics-view" id="lyrics-view" aria-hidden="true" role="dialog" aria-label="Lyrics">
+      <div class="lyrics-bg" id="lyrics-cover" aria-hidden="true"></div>
+      <div class="lyrics-veil" aria-hidden="true"></div>
+      <header class="lyrics-head">
+        <div>
+          <p class="lyrics-kicker">LYRICS · SING ALONG</p>
+          <h2 class="lyrics-title" id="lyrics-title">Nothing playing</h2>
+          <p class="lyrics-artist" id="lyrics-artist">Choose a song to begin</p>
+        </div>
+        <button class="lyrics-close" id="lyrics-close" aria-label="Close lyrics" title="Close lyrics">×</button>
+      </header>
+      <div class="lyrics-stage">
+        <div class="lyrics-scroll" id="lyrics-lines" tabindex="0" aria-label="Lyrics, tap a line to jump there"></div>
+      </div>
+      <footer class="lyrics-foot">
+        <div class="lyrics-progress">
+          <span id="lyrics-elapsed">0:00</span>
+          <div class="lyrics-progress__bar" id="lyrics-progress" role="slider" aria-label="Seek" tabindex="0">
+            <span id="lyrics-progress-fill"></span><i id="lyrics-progress-knob"></i>
+          </div>
+          <span id="lyrics-total">0:00</span>
+        </div>
+        <div class="lyrics-controls">
+          <button id="lyrics-prev" aria-label="Previous song" title="Previous">|‹</button>
+          <button class="lyrics-play" id="lyrics-play" aria-label="Play or pause" title="Play or pause">▶</button>
+          <button id="lyrics-next" aria-label="Next song" title="Next">›|</button>
+        </div>
+      </footer>
     </div>
 
     <input type="file" id="cover-file" accept="image/*" hidden>
@@ -665,9 +741,11 @@
   </div>
 
   <script src="js/data.js"></script>
+  <script src="js/artwork.js"></script>
   <script src="js/store.js"></script>
   <script src="js/api.js"></script>
   <script src="js/player.js"></script>
+  <script src="js/lyrics.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
 </body>
