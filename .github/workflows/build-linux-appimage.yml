@@ -138,6 +138,7 @@ jobs:
           DESKTOP
           cp AppDir/usr/share/applications/musicvers.desktop AppDir/musicvers.desktop
           rsvg-convert -w 256 -h 256 packaging/windows/musicvers-icon.svg -o AppDir/usr/share/icons/hicolor/256x256/apps/musicvers.png
+          cp AppDir/usr/share/icons/hicolor/256x256/apps/musicvers.png AppDir/musicvers.png
           mkdir -p AppDir/usr/lib/vlc
           if [ -d /usr/lib/x86_64-linux-gnu/vlc/plugins ]; then
             cp -a /usr/lib/x86_64-linux-gnu/vlc/plugins AppDir/usr/lib/vlc/
