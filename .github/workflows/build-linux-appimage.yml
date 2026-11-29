@@ -24,7 +24,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fuse libfuse2 librsvg2-bin libvlc-dev vlc-plugin-base
+          sudo apt-get install -y --no-install-recommends fuse libfuse2 librsvg2-bin libvlc-dev vlc-plugin-base libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-util1 libxcb-xkb1 libxkbcommon0 libxkbcommon-x11-0 libxcb-glx0 libxcb-xinerama0 libxcb-xinput0 libxcb-dri3-0 libxcb-sync1 libxcb-present0
           sudo rm -rf /var/lib/apt/lists/*
 
       - name: Install Python dependencies
@@ -98,6 +98,7 @@ jobs:
               pyz,
               a.scripts,
               [],
+              exclude_binaries=True,
               name="MusicVers",
               debug=False,
               bootloader_ignore_signals=False,
