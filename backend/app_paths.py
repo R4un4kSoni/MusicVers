@@ -23,6 +23,11 @@ if IS_FROZEN and sys.platform == "win32":
     DATA_DIR = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming")) / APP_NAME
     CACHE_DIR = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / APP_NAME
     TEMP_DIR = DATA_DIR / "temp"
+elif IS_FROZEN and sys.platform.startswith("linux"):
+    # AppImages are read-only, so user data must live in the XDG user dirs.
+    DATA_DIR = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share")) / APP_NAME
+    CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / APP_NAME
+    TEMP_DIR = DATA_DIR / "temp"
 else:
     DATA_DIR = DEV_DATA_DIR
     CACHE_DIR = DEV_DATA_DIR / "cache"

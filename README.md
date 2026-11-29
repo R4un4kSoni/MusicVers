@@ -5,7 +5,8 @@
 **A beautiful local-first music player for desktop and browser.**
 
 [![Live web app](https://img.shields.io/badge/Live-Web%20App-7C5CFC?style=for-the-badge)](https://r4un4ksoni.github.io/MusicVers/)
-[![Windows release](https://img.shields.io/badge/Download-Windows%20v1.1.3-0EA5E9?style=for-the-badge)](https://github.com/R4un4kSoni/MusicVers/releases)
+[![Windows release](https://img.shields.io/badge/Download-Windows%20v1.1.3-0EA5E9?style=for-the-badge)](https://github.com/R4un4kSoni/MusicVers/releases/tag/v1.1.3)
+[![Linux release](https://img.shields.io/badge/Download-Linux%20AppImage-7C5CFC?style=for-the-badge)](https://github.com/R4un4kSoni/MusicVers/releases/tag/v1.1.3)
 [![Docs](https://img.shields.io/badge/Docs-Guides-111827?style=for-the-badge)](docs/WEB-GUIDE.md)
 
 Built with **Python**, **pywebview**, **VLC** and a glassy SPA called **MusicVers**.
@@ -31,10 +32,12 @@ Built with **Python**, **pywebview**, **VLC** and a glassy SPA called **MusicVer
 | I want to… | Go here |
 | --- | --- |
 | Try it instantly | [Open the web app](https://r4un4ksoni.github.io/MusicVers/) |
-| Get the Windows app | [Download v1.1.3](https://github.com/R4un4kSoni/MusicVers/releases) |
+| Get the Windows app | [Download v1.1.3](https://github.com/R4un4kSoni/MusicVers/releases/tag/v1.1.3) |
+| Get the Linux app | [Download AppImage](https://github.com/R4un4kSoni/MusicVers/releases/tag/v1.1.3) |
 | Run from source | [Quick start](#quick-start) |
 | Understand the web build | [Web guide](docs/WEB-GUIDE.md) |
 | Build the Windows app | [Build guide](docs/BUILD-WINDOWS.md) |
+| Use the Linux app | [Linux guide](docs/LINUX-GUIDE.md) |
 
 ---
 
@@ -119,6 +122,7 @@ Toggle light/dark from the header or Account. The choice is persisted through th
 │   ├── js/
 │   ├── WEB-GUIDE.md
 │   ├── WINDOWS-GUIDE.md
+│   ├── LINUX-GUIDE.md
 │   └── BUILD-WINDOWS.md
 ├── frontend/                original interface (preserved)
 ├── frontend_v2/             earlier interface (preserved)
@@ -129,20 +133,28 @@ The frontend never imports Python directly. Calls are wrapped by `f-3/js/api.js`
 
 ---
 
-## Windows release
+## Desktop releases
 
-The prebuilt **v1.1.3** release is on [GitHub Releases](https://github.com/R4un4kSoni/MusicVers/releases):
+The prebuilt **v1.1.3** release is on [GitHub Releases](https://github.com/R4un4kSoni/MusicVers/releases/tag/v1.1.3):
+
+### Windows
 
 - `MusicVers.exe` — single-file 64-bit app.
 - `MusicVers-v1.1.3-windows.zip` — app, guide and dependency list.
 
 Install **64-bit VLC** first. A first-run SmartScreen warning is expected because the build is not code-signed. See the [Windows guide](docs/WINDOWS-GUIDE.md) for details.
 
+### Linux
+
+- `MusicVers-v1.1.3-x86_64.AppImage` — portable 64-bit AppImage built on Ubuntu 22.04.
+
+Make it executable and run it directly, or use `--appimage-extract-and-run` on systems without FUSE. See the [Linux guide](docs/LINUX-GUIDE.md) for details.
+
 ---
 
 ## Privacy notes
 
-- Desktop settings and library data live in `data/`; the packaged app uses `%APPDATA%\MusicVers\`.
+- Desktop settings and library data live in `data/`; the Windows build uses `%APPDATA%\MusicVers\` and the Linux AppImage uses the XDG data directory (`~/.local/share/MusicVers/` by default).
 - The web app has no login or server-side account store — data stays in your browser.
 - Streaming uses JioSaavn's public, unofficial API and needs an internet connection. Local files play directly.
 - Profile pictures, playlist covers and saved parts are stored locally and are never uploaded by this app.

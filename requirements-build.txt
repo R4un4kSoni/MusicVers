@@ -1,4 +1,4 @@
-# Build-only dependencies for the Windows .exe.
+# Build-only dependencies for the Windows .exe and Linux AppImage.
 # Install with: python -m pip install -r requirements-build.txt
 -r requirements.txt
 
