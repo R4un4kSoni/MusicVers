@@ -1,4 +1,4 @@
-"""Launch the musicVer (f-3) desktop interface.
+"""Launch the MusicVers (f-3) desktop interface.
 
     python f-3/main.py
 
@@ -55,7 +55,7 @@ def main():
     bridge.api = api
 
     window = webview.create_window(
-        title="musicVer — your sound, your space",
+        title="MusicVers — your sound, your space",
         url=str(HTML_FILE),
         width=1440,
         height=900,
@@ -68,7 +68,7 @@ def main():
 
     webview.start(
         gui="qt",
-        debug=bool(os.environ.get("MUSICVER_DEBUG")),
+        debug=bool(os.environ.get("MUSICVERS_DEBUG")),
         http_server=True,
         storage_path=str(WEBVIEW_STORAGE),
         private_mode=False,

@@ -1,4 +1,4 @@
-"""Frozen-aware paths for MusicVer.
+"""Frozen-aware paths for MusicVers.
 
 In development everything stays under ``<project>/data`` exactly as before.
 In a PyInstaller onefile build the bundled source lives in a temporary
@@ -10,7 +10,7 @@ import os
 import sys
 from pathlib import Path
 
-APP_NAME = "MusicVer"
+APP_NAME = "MusicVers"
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 
 # Read-only asset root (the project root in dev, _MEI... in a frozen build).

@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · bootstrap
+   MusicVers · bootstrap
    ============================================================ */
 
 (function (MV) {
@@ -25,7 +25,7 @@
     try {
       MV.discoverData = await MV.api.discover();
     } catch (error) {
-      console.info('musicVer: catalogue load skipped', error.message);
+      console.info('MusicVers: catalogue load skipped', error.message);
     }
 
     try {
@@ -34,7 +34,7 @@
         MV.localSongs = response.songs.map(MV.data.normalizeTrack).filter(Boolean);
       }
     } catch (error) {
-      console.info('musicVer: local library load skipped', error.message);
+      console.info('MusicVers: local library load skipped', error.message);
     }
   }
 
@@ -47,20 +47,20 @@
       const library = await MV.api.syncLibrary();
       if (library) MV.store.replaceLibrary(library);
     } catch (error) {
-      console.info('musicVer: library sync skipped', error.message);
+      console.info('MusicVers: library sync skipped', error.message);
     }
 
     try {
       MV.ui.applyTheme(await MV.api.getTheme());
     } catch (error) {
-      console.info('musicVer: theme load skipped', error.message);
+      console.info('MusicVers: theme load skipped', error.message);
     }
 
     try {
       const picture = await MV.api.getProfilePicture();
       if (picture) MV.store.setProfile('picture', picture);
     } catch (error) {
-      console.info('musicVer: profile picture load skipped', error.message);
+      console.info('MusicVers: profile picture load skipped', error.message);
     }
   }
 
@@ -85,7 +85,7 @@
     MV.ui.applyTheme(MV.store.state.theme);
     seedDemoHistory();
     MV.ui.init();
-    MV.player.applyAccent(MV.data.heroes[0].cover, 'musicVer');
+    MV.player.applyAccent(MV.data.heroes[0].cover, 'MusicVers');
     MV.player.notify();
 
     // The bridge is usually present before DOMContentLoaded in pywebview.
@@ -111,7 +111,7 @@
       if (now - lastFeedRefresh < 1500) return;
       lastFeedRefresh = now;
       refreshBackendAndFeed().catch((error) =>
-        console.info('musicVer: feed refresh skipped', error.message));
+        console.info('MusicVers: feed refresh skipped', error.message));
     };
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return;
@@ -122,11 +122,11 @@
 
     const canRegisterWorker = 'serviceWorker' in navigator &&
       (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') &&
-      !/Electron|MusicVer/i.test(navigator.userAgent || '');
+      !/Electron|MusicVers/i.test(navigator.userAgent || '');
     if (canRegisterWorker) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register(new URL('sw.js', document.baseURI).href, { scope: './' })
-          .catch((error) => console.info('musicVer: offline shell not registered', error.message));
+          .catch((error) => console.info('MusicVers: offline shell not registered', error.message));
       });
     }
   }

@@ -1,20 +1,20 @@
 <div align="center">
 
-# 🎧 musicVer
+# 🎧 MusicVers
 
 **A beautiful local-first music player for desktop and browser.**
 
 [![Live web app](https://img.shields.io/badge/Live-Web%20App-7C5CFC?style=for-the-badge)](https://r4un4ksoni.github.io/MusicVers/)
-[![Windows release](https://img.shields.io/badge/Download-Windows%20v1.1.2-0EA5E9?style=for-the-badge)](https://github.com/R4un4kSoni/MusicVers/releases)
+[![Windows release](https://img.shields.io/badge/Download-Windows%20v1.1.3-0EA5E9?style=for-the-badge)](https://github.com/R4un4kSoni/MusicVers/releases)
 [![Docs](https://img.shields.io/badge/Docs-Guides-111827?style=for-the-badge)](docs/WEB-GUIDE.md)
 
-Built with **Python**, **pywebview**, **VLC** and a glassy SPA called **musicVer**.
+Built with **Python**, **pywebview**, **VLC** and a glassy SPA called **MusicVers**.
 
 </div>
 
 ---
 
-## Why musicVer?
+## Why MusicVers?
 
 - 🌊 **Cinematic interface** — floating island navigation, animated hero shelves, glass player and ambient colours.
 - 🔎 **Smart discovery** — JioSaavn-first search with iTunes metadata fallback, artist pages, albums and full-length playback.
@@ -31,7 +31,7 @@ Built with **Python**, **pywebview**, **VLC** and a glassy SPA called **musicVer
 | I want to… | Go here |
 | --- | --- |
 | Try it instantly | [Open the web app](https://r4un4ksoni.github.io/MusicVers/) |
-| Get the Windows app | [Download v1.1.2](https://github.com/R4un4kSoni/MusicVers/releases) |
+| Get the Windows app | [Download v1.1.3](https://github.com/R4un4kSoni/MusicVers/releases) |
 | Run from source | [Quick start](#quick-start) |
 | Understand the web build | [Web guide](docs/WEB-GUIDE.md) |
 | Build the Windows app | [Build guide](docs/BUILD-WINDOWS.md) |
@@ -60,7 +60,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-The desktop window opens directly in **musicVer**. Playback uses VLC, settings live locally, and the UI talks to Python through pywebview's `js_api` bridge.
+The desktop window opens directly in **MusicVers**. Playback uses VLC, settings live locally, and the UI talks to Python through pywebview's `js_api` bridge.
 
 To work on the interface without launching VLC, open `f-3/index.html` in a browser. Preview mode uses a bundled demo catalogue while keeping likes, playlists and themes in `localStorage`.
 
@@ -68,12 +68,12 @@ To work on the interface without launching VLC, open `f-3/index.html` in a brows
 
 ## Launch options
 
-`main.py` picks the interface from `NEONWAVE_UI`. No environment variable means **musicVer**.
+`main.py` picks the interface from `NEONWAVE_UI`. No environment variable means **MusicVers**.
 
 | Command | Interface |
 | --- | --- |
-| `python main.py` | **musicVer** (`f-3/index.html`) |
-| `python f-3/main.py` | Standalone musicVer launcher |
+| `python main.py` | **MusicVers** (`f-3/index.html`) |
+| `python f-3/main.py` | Standalone MusicVers launcher |
 | `NEONWAVE_UI=v2 python main.py` | Earlier `frontend_v2` |
 | `NEONWAVE_UI=old python main.py` | Original `frontend` |
 
@@ -109,7 +109,7 @@ Toggle light/dark from the header or Account. The choice is persisted through th
 .
 ├── main.py                  default launcher + legacy UI overrides
 ├── backend/                 pywebview API, VLC player, SQLite, settings
-├── f-3/                     default musicVer SPA
+├── f-3/                     default MusicVers SPA
 │   ├── index.html
 │   ├── css/
 │   └── js/
@@ -131,10 +131,10 @@ The frontend never imports Python directly. Calls are wrapped by `f-3/js/api.js`
 
 ## Windows release
 
-The prebuilt **v1.1.2** release is on [GitHub Releases](https://github.com/R4un4kSoni/MusicVers/releases):
+The prebuilt **v1.1.3** release is on [GitHub Releases](https://github.com/R4un4kSoni/MusicVers/releases):
 
-- `MusicVer.exe` — single-file 64-bit app.
-- `MusicVer-v1.1.2-windows.zip` — app, guide and dependency list.
+- `MusicVers.exe` — single-file 64-bit app.
+- `MusicVers-v1.1.3-windows.zip` — app, guide and dependency list.
 
 Install **64-bit VLC** first. A first-run SmartScreen warning is expected because the build is not code-signed. See the [Windows guide](docs/WINDOWS-GUIDE.md) for details.
 
@@ -142,7 +142,7 @@ Install **64-bit VLC** first. A first-run SmartScreen warning is expected becaus
 
 ## Privacy notes
 
-- Desktop settings and library data live in `data/`; the packaged app uses `%APPDATA%\MusicVer\`.
+- Desktop settings and library data live in `data/`; the packaged app uses `%APPDATA%\MusicVers\`.
 - The web app has no login or server-side account store — data stays in your browser.
 - Streaming uses JioSaavn's public, unofficial API and needs an internet connection. Local files play directly.
 - Profile pictures, playlist covers and saved parts are stored locally and are never uploaded by this app.

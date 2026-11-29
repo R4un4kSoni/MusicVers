@@ -1,4 +1,4 @@
-# musicVer · f-3
+# MusicVers · f-3
 
 A completely new interface for the music app. Nothing in `frontend/` or
 `frontend_v2/` is used or modified. See the repository `README.md` for
@@ -23,7 +23,7 @@ playback progress is simulated.
 ## What's inside
 
 - **Dynamic island** — no sidebar. Move the pointer to the left edge and the
-  glass "musicVer" island unfolds into Home, Library, Discover and Account.
+  glass "MusicVers" island unfolds into Home, Library, Discover and Account.
 - **Home** — cinematic hero slider for latest hits and new albums, followed by
   Spotify-style horizontal shelves for recently played, trending, albums,
   Hindi songs and English songs. Cards scroll with snapped arrows and respond

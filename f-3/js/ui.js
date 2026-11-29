@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · interface
+   MusicVers · interface
    Renders every page and wires all visual interactions.
    ============================================================ */
 
@@ -1120,6 +1120,7 @@
     const track = snap && snap.current;
     const play = el('flow-play');
     play.textContent = snap && snap.playing ? '❚❚' : '▶';
+    el('flow').classList.toggle('is-playing', Boolean(snap && snap.playing));
     el('flow-shuffle').classList.toggle('is-on', Boolean(snap && snap.shuffle));
     el('flow-repeat').classList.toggle('is-on', Boolean(snap && snap.repeat !== 'off'));
 
@@ -1128,6 +1129,17 @@
     el('flow-artist').textContent = track.artist;
     el('flow-album').textContent = track.album || '';
     el('flow-cover').innerHTML = image(track.cover, track.title, false, track, 'song', true);
+    const vinyl = el('flow-vinyl');
+    if (vinyl) {
+      const vinylCover = D.normalizeCover(track.cover, track.title, track.title);
+      vinyl.style.setProperty('--vinyl-art', 'url("' + String(vinylCover).replace(/"/g, '%22') + '")');
+      vinyl.setAttribute('aria-label', track.title + ' · open 3D vinyl view');
+      vinyl.title = '3D vinyl view · drag to rotate, scroll to zoom';
+      if (MV.vinyl3d) {
+        MV.vinyl3d.setTrack(track, vinylCover, D.coverFor(track.title, track.title, true));
+        MV.vinyl3d.setPlaying(Boolean(snap && snap.playing));
+      }
+    }
     if (MV.artwork) MV.artwork.background(el('flow-bg'), track, 'song');
     else el('flow-bg').style.backgroundImage = 'url("' + String(track.cover).replace(/"/g, '%22') + '")';
 
@@ -1144,15 +1156,203 @@
   }
 
   function openFlow() {
-    if (!MV.player.state.current) { toast('Play a song to enter Flow State.'); return; }
+    if (!MV.player.state.current) { toast('Play a song to enter Focus Mode.'); return; }
     el('flow').classList.add('is-open');
     el('flow').setAttribute('aria-hidden', 'false');
+    el('flow').inert = false;
     renderFlow(MV.player.snapshot());
   }
 
   function closeFlow() {
+    closeVinyl3d();
     el('flow').classList.remove('is-open');
+    el('flow').classList.remove('is-playing');
     el('flow').setAttribute('aria-hidden', 'true');
+    el('flow').inert = true;
+    const vinyl = el('flow-vinyl');
+    if (vinyl) {
+      vinyl.classList.remove('is-3d');
+      vinyl.setAttribute('aria-pressed', 'false');
+      vinyl.style.removeProperty('--tilt-x');
+      vinyl.style.removeProperty('--tilt-y');
+      vinyl.style.removeProperty('--shine-angle');
+    }
+  }
+
+  // This bundle is the PC build, so the WebGL model is always allowed here.
+  function isPcVinyl() { return true; }
+
+  // Fallback for PCs where WebGL is unavailable.
+  function wireCssVinyl(control) {
+    control.setAttribute('aria-pressed', 'false');
+    let tiltX = 0;
+    let tiltY = 0;
+
+    function applyTilt() {
+      control.style.setProperty('--tilt-x', tiltX + 'deg');
+      control.style.setProperty('--tilt-y', tiltY + 'deg');
+      control.style.setProperty('--shine-angle', (120 + tiltY * 2) + 'deg');
+    }
+
+    function close() {
+      control.classList.remove('is-3d');
+      control.setAttribute('aria-pressed', 'false');
+      tiltX = 0;
+      tiltY = 0;
+      applyTilt();
+    }
+
+    control.addEventListener('click', () => {
+      if (control.classList.contains('is-3d')) { close(); return; }
+      control.classList.add('is-3d');
+      control.setAttribute('aria-pressed', 'true');
+    });
+
+    control.addEventListener('pointermove', (event) => {
+      if (!control.classList.contains('is-3d')) return;
+      const rect = control.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = ((event.clientX - rect.left) / rect.width - .5) * 2;
+      const py = ((event.clientY - rect.top) / rect.height - .5) * 2;
+      tiltX = Number((-py * 16).toFixed(2));
+      tiltY = Number((px * 16).toFixed(2));
+      applyTilt();
+    });
+
+    control.addEventListener('pointerleave', () => {
+      if (control.classList.contains('is-3d')) close();
+    });
+
+    control.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); close(); }
+    });
+  }
+
+  let vinyl3dRestoreFocus = null;
+
+  function openVinyl3d(control) {
+    const modal = el('vinyl3d-modal');
+    const stage = el('vinyl3d-stage');
+    if (!modal || !stage || !MV.vinyl3d) return false;
+    const opened = MV.vinyl3d.activate(control, stage);
+    if (!opened) return false;
+    vinyl3dRestoreFocus = document.activeElement;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('vinyl3d-open');
+    el('flow').inert = true;
+    control.classList.add('is-3d');
+    control.setAttribute('aria-pressed', 'true');
+    stage.focus();
+    return true;
+  }
+
+  function closeVinyl3d() {
+    const modal = el('vinyl3d-modal');
+    if (!modal || !modal.classList.contains('is-open')) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('vinyl3d-open');
+    if (MV.vinyl3d) {
+      MV.vinyl3d.reset();
+      MV.vinyl3d.deactivate();
+    }
+    const stage = el('vinyl3d-stage');
+    if (stage) stage.classList.remove('has-3d');
+    const vinyl = el('flow-vinyl');
+    if (vinyl) {
+      vinyl.classList.remove('is-3d');
+      vinyl.setAttribute('aria-pressed', 'false');
+      vinyl.style.removeProperty('--tilt-x');
+      vinyl.style.removeProperty('--tilt-y');
+      vinyl.style.removeProperty('--shine-angle');
+    }
+    if (el('flow').classList.contains('is-open')) el('flow').inert = false;
+    if (vinyl3dRestoreFocus && document.contains(vinyl3dRestoreFocus)) vinyl3dRestoreFocus.focus();
+    vinyl3dRestoreFocus = null;
+  }
+
+  function wireVinyl3dModal() {
+    const modal = el('vinyl3d-modal');
+    const stage = el('vinyl3d-stage');
+    if (!modal || !stage || modal.dataset.wired) return;
+    modal.dataset.wired = '1';
+
+    const closeButton = el('vinyl3d-close');
+    if (closeButton) closeButton.addEventListener('click', closeVinyl3d);
+
+    modal.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeVinyl3d();
+      }
+    });
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      dragging = true;
+      startX = event.clientX;
+      startY = event.clientY;
+      try { stage.setPointerCapture(event.pointerId); } catch (error) { /* capture is optional */ }
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!dragging || !MV.vinyl3d.isActive()) return;
+      MV.vinyl3d.orbit(event.clientX - startX, event.clientY - startY);
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+
+    function finishDrag(event) {
+      dragging = false;
+      try { stage.releasePointerCapture(event.pointerId); } catch (error) { /* capture is optional */ }
+    }
+
+    stage.addEventListener('pointerup', finishDrag);
+    stage.addEventListener('pointercancel', finishDrag);
+
+    stage.addEventListener('wheel', (event) => {
+      if (!MV.vinyl3d.isActive()) return;
+      event.preventDefault();
+      MV.vinyl3d.zoom(event.deltaY);
+    }, { passive: false });
+
+    stage.addEventListener('keydown', (event) => {
+      if (!MV.vinyl3d.isActive()) return;
+      const step = 16;
+      if (event.key === 'ArrowLeft') MV.vinyl3d.orbit(-step, 0);
+      else if (event.key === 'ArrowRight') MV.vinyl3d.orbit(step, 0);
+      else if (event.key === 'ArrowUp') MV.vinyl3d.orbit(0, -step);
+      else if (event.key === 'ArrowDown') MV.vinyl3d.orbit(0, step);
+      else return;
+      event.preventDefault();
+    });
+  }
+
+  function wireVinylControl(control) {
+    if (!control || control.dataset.vinylWired) return;
+    control.dataset.vinylWired = '1';
+
+    if (!MV.vinyl3d || !MV.vinyl3d.available()) {
+      wireCssVinyl(control);
+      return;
+    }
+
+    control.setAttribute('aria-pressed', 'false');
+    wireVinyl3dModal();
+    control.addEventListener('click', () => {
+      if (MV.vinyl3d.isActive()) closeVinyl3d();
+      else openVinyl3d(control);
+    });
+  }
+
+  function wireFocusVinyl() {
+    const vinyl = el('flow-vinyl');
+    if (vinyl) wireVinylControl(vinyl);
   }
 
   /* ---------------- navigation ---------------- */
@@ -1461,6 +1661,9 @@
     el('album-save').onclick = async () => {
       if (MV.albumState) await doSaveAlbum(MV.albumState.album);
     };
+    wireFocusVinyl();
+    const focusLaunch = el('focus-launch');
+    if (focusLaunch) focusLaunch.onclick = () => openFlow();
     el('player-cover').onclick = () => openFlow();
     el('top-flow').onclick = () => openFlow();
     const lyricsLaunch = el('lyrics-launch');
@@ -1674,7 +1877,7 @@
         }
 
         if (error) error.hidden = true;
-        const subject = 'MusicVer report';
+        const subject = 'MusicVers report';
         const body = [
           'Name: ' + (name || 'Not provided'),
           'Email: ' + email,

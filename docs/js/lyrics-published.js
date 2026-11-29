@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · published interactive lyrics (legacy mode)
+   MusicVers · published interactive lyrics (legacy mode)
    Frontend-only view. Metadata comes from LRCLIB (via the local
    bridge in the desktop build, direct fetch in the web build).
    ============================================================ */
@@ -7,7 +7,7 @@
 (function (MV) {
   'use strict';
 
-  const CACHE_KEY = 'musicver.lyrics.cache.v1';
+  const CACHE_KEY = 'musicvers.lyrics.cache.v1';
   const MAX_CACHED = 40;
   const BASE_SWITCH_SECONDS = 0.9;
 

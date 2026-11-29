@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · player engine
+   MusicVers · player engine
    Spotify-style controls, queue, shuffle / repeat and cover-
    driven ambience. Playback itself goes through the Python API.
    ============================================================ */
@@ -84,7 +84,7 @@
   }
 
   function fallbackColor(seed) {
-    const hue = D.hash(seed || 'musicver') % 360;
+    const hue = D.hash(seed || 'musicvers') % 360;
     const hsl = (h, s, l) => {
       const a = s * Math.min(l, 1 - l);
       const f = (n) => {

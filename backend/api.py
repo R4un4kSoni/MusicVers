@@ -1518,7 +1518,7 @@ class NeonWaveAPI:
         if not track:
             return {"success": False, "error": "A track title is required."}
 
-        headers = {"User-Agent": "musicVer/1.1 (lyrics metadata)"}
+        headers = {"User-Agent": "MusicVers/1.1 (lyrics metadata)"}
         try:
             params = {"track_name": track}
             if artist:

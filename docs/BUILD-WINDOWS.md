@@ -1,14 +1,14 @@
 # Building the Windows release
 
-The repository ships everything needed to reproduce the v1.1.2 Windows build.
+The repository ships everything needed to reproduce the v1.1.3 Windows build.
 
 ## Layout
 
 ```text
 packaging/windows/
-├── musicver.spec         PyInstaller recipe (onefile, windowed app)
-├── musicver-icon.svg     editable icon source
-├── musicver.ico          Windows icon used by the .exe
+├── musicvers.spec         PyInstaller recipe (onefile, windowed app)
+├── musicvers-icon.svg     editable icon source
+├── musicvers.ico          Windows icon used by the .exe
 └── build.bat             one-click local build
 ```
 
@@ -26,11 +26,11 @@ python -m pip install -r requirements-build.txt
 packaging\windows\build.bat
 ```
 
-The finished file is `dist\MusicVer.exe`.
+The finished file is `dist\MusicVers.exe`.
 
 ## Publishing a new release
 
-After building, upload `dist\MusicVer.exe` to a GitHub release for the version
+After building, upload `dist\MusicVers.exe` to a GitHub release for the version
 tag. A ZIP containing the exe, `docs/WINDOWS-GUIDE.md` and
 `docs/THIRD-PARTY-NOTICES.md` is also published so users get the guide with the
 download.
@@ -40,7 +40,7 @@ download.
 - Keep `requirements.txt` pinned; `build.bat` installs it verbatim.
 - The spec bundles only `f-3/` (the default interface). Legacy frontends are
   intentionally excluded from the download.
-- User data is written to `%APPDATA%\MusicVer`, not beside the exe.
+- User data is written to `%APPDATA%\MusicVers`, not beside the exe.
 - VLC is **not** bundled. Users must install 64-bit VLC themselves.
 - The app is not code-signed, so Windows SmartScreen will show a first-run
   warning. Code signing requires a certificate and is a future enhancement.

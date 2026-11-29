@@ -37,7 +37,7 @@ Thumbs.db
 build/
 dist/
 *.spec
-!packaging/windows/musicver.spec
+!packaging/windows/musicvers.spec
 
 node_modules/
 npm-debug.log*

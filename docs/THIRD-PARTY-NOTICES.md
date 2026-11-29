@@ -1,4 +1,4 @@
-# Third-party packages in MusicVer v1.0.0
+# Third-party packages in MusicVers v1.0.0
 
 The Windows build bundles the following open-source Python packages. Their
 licences and project pages are listed below. Full licence texts are available
@@ -26,3 +26,6 @@ Build-only tools (not shipped in the `.exe`):
 
 VLC media player is installed separately by the user and is not redistributed
 with this app: <https://www.videolan.org/vlc/>.
+
+The PC-only 3D vinyl view bundles Three.js r128 (MIT):
+<https://threejs.org/>.

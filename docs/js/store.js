@@ -1,12 +1,12 @@
 /* ============================================================
-   musicVer · local state
+   MusicVers · local state
    Persists likes, saved albums, playlists, covers and history.
    ============================================================ */
 
 (function (MV) {
   'use strict';
 
-  const KEY = 'musicver.f3.v1';
+  const KEY = 'musicvers.f3.v1';
 
   const defaults = {
     profile: {
@@ -93,7 +93,7 @@
         profile: { ...defaults.profile, ...(parsed.profile || {}) }
       };
     } catch (error) {
-      console.warn('musicVer: could not read saved state', error);
+      console.warn('MusicVers: could not read saved state', error);
       return clone(defaults);
     }
   }
@@ -104,7 +104,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch (error) {
-      console.warn('musicVer: could not save state', error);
+      console.warn('MusicVers: could not save state', error);
     }
     document.dispatchEvent(new CustomEvent('mv:store', {
       detail: { state: clone(state), reason: reason || '' }

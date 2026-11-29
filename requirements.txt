@@ -1,4 +1,4 @@
-# Runtime dependencies for MusicVer / musicVer v1.0.0
+# Runtime dependencies for MusicVers / MusicVers v1.0.0
 # Install with: python -m pip install -r requirements.txt
 #
 # Pinned to the versions the app is developed and tested against.

@@ -23,7 +23,7 @@ from backend.video_host import VideoHostBridge
 BASE_DIR = BUNDLE_DIR
 ensure_dirs()
 
-# musicVer (f-3) is the default. Set NEONWAVE_UI=old/v1/v2 to launch one of
+# MusicVers (f-3) is the default. Set NEONWAVE_UI=old/v1/v2 to launch one of
 # the earlier interfaces instead. Nothing is deleted or overwritten.
 UI_CHOICE = os.environ.get("NEONWAVE_UI", "f3").strip().lower()
 LEGACY_V1_NAMES = {"old", "classic", "legacy", "frontend", "v1"}
@@ -49,7 +49,7 @@ def main():
     bridge.api = api
 
     window = webview.create_window(
-        title="MusicVer",
+        title="MusicVers",
         url=URL,
         width=1280,
         height=840,
@@ -64,7 +64,7 @@ def main():
 
     webview.start(
         gui="qt",
-        debug=bool(os.environ.get("MUSICVER_DEBUG")),
+        debug=bool(os.environ.get("MUSICVERS_DEBUG")),
         http_server=True,
         storage_path=str(WEBVIEW_STORAGE),
         private_mode=False,

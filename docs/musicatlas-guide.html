@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f5f1">
-  <meta name="description" content="Step-by-step illustrated guide to connect MusicAtlas Song Radio to musicVer using a free Cloudflare proxy.">
-  <title>Set up MusicAtlas Radio · musicVer</title>
+  <meta name="description" content="Step-by-step illustrated guide to connect MusicAtlas Song Radio to MusicVers using a free Cloudflare proxy.">
+  <title>Set up MusicAtlas Radio · MusicVers</title>
   <link rel="icon" type="image/png" href="pwa/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@
     /* Follow the app's saved light/dark choice. */
     (function () {
       try {
-        var raw = localStorage.getItem('musicver.f3.v1');
+        var raw = localStorage.getItem('musicvers.f3.v1');
         var theme = raw ? (JSON.parse(raw).theme || 'light') : 'light';
         document.documentElement.setAttribute('data-theme', theme);
       } catch (error) { document.documentElement.setAttribute('data-theme', 'light'); }
@@ -33,7 +33,7 @@
     <div class="mg-topbar__inner">
       <a class="mg-brand" href="index.html">
         <span class="mg-brand__mark">◈</span>
-        <span>musicVer</span>
+        <span>MusicVers</span>
       </a>
       <a class="mg-back" href="index.html">← Back to the app</a>
     </div>
@@ -44,7 +44,7 @@
     <section class="mg-hero">
       <p class="mg-eyebrow">Setup guide · 2 minutes</p>
       <h1 class="mg-title">Better radio,<br><em>song by song.</em></h1>
-      <p class="mg-lede">MusicAtlas compares the actual sound of a recording and suggests tracks that genuinely fit. This guide sets up the tiny free bridge that lets the published musicVer site reach it. No API key, no payment, no code to write.</p>
+      <p class="mg-lede">MusicAtlas compares the actual sound of a recording and suggests tracks that genuinely fit. This guide sets up the tiny free bridge that lets the published MusicVers site reach it. No API key, no payment, no code to write.</p>
       <div class="mg-meta">
         <span class="mg-pill">⏱ <b>~2 min</b> setup</span>
         <span class="mg-pill">💰 <b>Free</b> Cloudflare account</span>
@@ -55,7 +55,7 @@
 
     <div class="mg-callout">
       <h2>First — do you actually need this?</h2>
-      <p>If you are running musicVer on your own computer at <code>127.0.0.1:8124</code> or <code>localhost:8124</code>, you can stop here. Song Radio calls MusicAtlas directly there, with no proxy and no setup. You only need the bridge below for the <strong>published GitHub Pages site</strong> or when opening the app on your <strong>phone</strong>, because MusicAtlas blocks those browser origins.</p>
+      <p>If you are running MusicVers on your own computer at <code>127.0.0.1:8124</code> or <code>localhost:8124</code>, you can stop here. Song Radio calls MusicAtlas directly there, with no proxy and no setup. You only need the bridge below for the <strong>published GitHub Pages site</strong> or when opening the app on your <strong>phone</strong>, because MusicAtlas blocks those browser origins.</p>
     </div>
 
     <div class="mg-section-head">
@@ -69,10 +69,10 @@
       <div class="mg-step__text">
         <span class="mg-step__num">1</span>
         <h3>Confirm the public MusicAtlas endpoint</h3>
-        <p>Open the <a href="https://musicatlas.ai/developer/mcp" target="_blank" rel="noopener noreferrer">MusicAtlas MCP page ↗</a>. It publishes a remote server URL and a list of tools. The one musicVer uses is <code>find_similar_tracks</code> — it takes an artist and title and returns sonically similar songs.</p>
+        <p>Open the <a href="https://musicatlas.ai/developer/mcp" target="_blank" rel="noopener noreferrer">MusicAtlas MCP page ↗</a>. It publishes a remote server URL and a list of tools. The one MusicVers uses is <code>find_similar_tracks</code> — it takes an artist and title and returns sonically similar songs.</p>
         <span class="mg-cmd">https://mcp.musicatlas.ai/mcp</span>
         <p>There is nothing to sign up for. The public endpoint is meant for discovery and experimentation, so no key is issued here.</p>
-        <div class="mg-note"><strong>Good to know:</strong> MusicAtlas applies fair-use rate limits. musicVer caches each song's result in memory, so it makes only a handful of calls in a normal session.</div>
+        <div class="mg-note"><strong>Good to know:</strong> MusicAtlas applies fair-use rate limits. MusicVers caches each song's result in memory, so it makes only a handful of calls in a normal session.</div>
       </div>
       <figure class="mg-step__image">
         <img src="guides/step-1-mcp.svg" alt="MusicAtlas MCP page with the public server URL and find_similar_tracks tool" width="880" height="500">
@@ -86,7 +86,7 @@
         <span class="mg-step__num">2</span>
         <h3>Open the proxy folder in your project</h3>
         <p>Everything you need already ships with the project. In your file explorer, open:</p>
-        <span class="mg-cmd">musicver / worker / musicatlas-proxy</span>
+        <span class="mg-cmd">musicvers / worker / musicatlas-proxy</span>
         <p>Three files live there. <code>README.md</code> is a short version of this guide. <code>wrangler.toml</code> sets the allowed GitHub Pages origin. <code>src/index.js</code> is the whole proxy — about 100 lines that forward one read-only request and nothing else.</p>
         <p>You don't need to edit any of them.</p>
       </div>
@@ -132,12 +132,12 @@
     <section class="mg-step">
       <div class="mg-step__text">
         <span class="mg-step__num">5</span>
-        <h3>Paste the link into musicVer</h3>
-        <p>Open musicVer and go to <strong>Account → MUSICATLAS RADIO</strong>. Paste your copied URL into the field labelled “Your MusicAtlas proxy URL” and press <strong>Save</strong>.</p>
+        <h3>Paste the link into MusicVers</h3>
+        <p>Open MusicVers and go to <strong>Account → MUSICATLAS RADIO</strong>. Paste your copied URL into the field labelled “Your MusicAtlas proxy URL” and press <strong>Save</strong>.</p>
         <p>The status line should turn green and read <em>“Ready · MusicAtlas radio and recommendations are active.”</em> Now open any song's <code>◈</code> Radio button on the live site or your phone — it works without localhost.</p>
       </div>
       <figure class="mg-step__image">
-        <img src="guides/step-5-app.svg" alt="MusicVer Account page with the MusicAtlas proxy URL saved and a ready status" width="880" height="500">
+        <img src="guides/step-5-app.svg" alt="MusicVers Account page with the MusicAtlas proxy URL saved and a ready status" width="880" height="500">
         <figcaption><strong>Saved per browser:</strong> repeat this one paste on each device you use.</figcaption>
       </figure>
     </section>
@@ -159,7 +159,7 @@
       </div>
       <div class="mg-trouble__card">
         <h3>Works on PC, not on my phone</h3>
-        <p>Open musicVer on your phone, go to Account, and paste the same <code>workers.dev</code> URL there. There is no account linking involved.</p>
+        <p>Open MusicVers on your phone, go to Account, and paste the same <code>workers.dev</code> URL there. There is no account linking involved.</p>
       </div>
       <div class="mg-trouble__card">
         <h3>No recommendations appear</h3>
@@ -179,13 +179,13 @@
       <h2>Ready to hear it?</h2>
       <p>Head back to the app, save your proxy URL, then press <strong>◈</strong> on any song. Song Radio, the recommendation shelves and playlist <strong>+</strong> picks all use MusicAtlas first.</p>
       <div class="mg-cta__actions">
-        <a class="btn btn--dark" href="index.html">Open musicVer →</a>
+        <a class="btn btn--dark" href="index.html">Open MusicVers →</a>
         <a class="btn btn--outline" href="https://musicatlas.ai/developer/mcp" target="_blank" rel="noopener noreferrer">MusicAtlas MCP ↗</a>
       </div>
     </div>
 
     <footer class="mg-footer">
-      <span>musicVer · MusicAtlas Radio setup</span>
+      <span>MusicVers · MusicAtlas Radio setup</span>
       <nav class="mg-footer__links" aria-label="Reference links">
         <a href="https://musicatlas.ai/developer" target="_blank" rel="noopener noreferrer">Developer platform</a>
         <a href="https://musicatlas.ai/developer/mcp" target="_blank" rel="noopener noreferrer">MCP docs</a>

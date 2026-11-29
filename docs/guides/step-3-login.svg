@@ -21,10 +21,10 @@
   <text x="306" y="78" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#9aa1ad">terminal — musicatlas-proxy</text>
 
   <g font-family="monospace" font-size="14">
-    <text x="70" y="126" fill="#7ec699">~/musicver/worker/musicatlas-proxy</text>
+    <text x="70" y="126" fill="#7ec699">~/musicvers/worker/musicatlas-proxy</text>
     <text x="70" y="156" fill="#e8e9ed">$ npm install -g wrangler</text>
     <text x="70" y="180" fill="#8b93a1">added 1 package in 3s</text>
-    <text x="70" y="216" fill="#7ec699">~/musicver/worker/musicatlas-proxy</text>
+    <text x="70" y="216" fill="#7ec699">~/musicvers/worker/musicatlas-proxy</text>
     <text x="70" y="246" fill="#e8e9ed">$ wrangler login</text>
     <text x="70" y="270" fill="#e0c37a">⠋ Opening a browser window for authentication…</text>
     <text x="70" y="294" fill="#8b93a1">If a browser does not open, use the link below.</text>

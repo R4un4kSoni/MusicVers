@@ -21,16 +21,16 @@
   <text x="440" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#9aa1ad">terminal — musicatlas-proxy</text>
 
   <g font-family="monospace" font-size="14">
-    <text x="70" y="116" fill="#7ec699">~/musicver/worker/musicatlas-proxy</text>
+    <text x="70" y="116" fill="#7ec699">~/musicvers/worker/musicatlas-proxy</text>
     <text x="70" y="146" fill="#e8e9ed">$ wrangler deploy</text>
     <text x="70" y="178" fill="#8b93a1">Total Upload: 2.41 KiB / gzip: 1.12 KiB</text>
-    <text x="70" y="202" fill="#8b93a1">Uploaded musicver-musicatlas-proxy (0.42 sec)</text>
-    <text x="70" y="226" fill="#8b93a1">Published musicver-musicatlas-proxy (0.88 sec)</text>
-    <text x="70" y="258" fill="#7ec699">Deployed musicver-musicatlas-proxy</text>
+    <text x="70" y="202" fill="#8b93a1">Uploaded musicvers-musicatlas-proxy (0.42 sec)</text>
+    <text x="70" y="226" fill="#8b93a1">Published musicvers-musicatlas-proxy (0.88 sec)</text>
+    <text x="70" y="258" fill="#7ec699">Deployed musicvers-musicatlas-proxy</text>
   </g>
 
   <rect x="64" y="278" width="756" height="62" rx="10" fill="#2f3b32" stroke="#5c9c6c" stroke-width="1.5"/>
-  <text x="84" y="300" font-family="monospace" font-size="13" fill="#a9d8b4">https://musicver-musicatlas-proxy.your-name.workers.dev</text>
+  <text x="84" y="300" font-family="monospace" font-size="13" fill="#a9d8b4">https://musicvers-musicatlas-proxy.your-name.workers.dev</text>
   <text x="84" y="324" font-family="Arial, sans-serif" font-size="12" fill="#8fc79b">↑ this is the proxy URL you need</text>
   <rect x="700" y="292" width="102" height="34" rx="17" fill="#5c9c6c"/>
   <text x="751" y="314" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">COPY IT</text>

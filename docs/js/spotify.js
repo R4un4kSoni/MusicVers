@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · Spotify catalogue layer
+   MusicVers · Spotify catalogue layer
    Browser-only PKCE client. No client secret is bundled: the user
    supplies a Spotify Client ID and signs in from Settings. Spotify
    supplies search/metadata/recommendations; audio is resolved to
@@ -15,11 +15,11 @@
   const PLAYLIST_SCOPES = 'playlist-read-private playlist-read-collaborative';
   const MAX_IMPORT_TRACKS = 500;
 
-  const CLIENT_KEY = 'musicver.spotify.clientId';
-  const TOKEN_KEY = 'musicver.spotify.tokens';
-  const PREF_KEY = 'musicver.spotify.preferences';
-  const PKCE_KEY = 'musicver.spotify.pkce';
-  const ERROR_KEY = 'musicver.spotify.error';
+  const CLIENT_KEY = 'musicvers.spotify.clientId';
+  const TOKEN_KEY = 'musicvers.spotify.tokens';
+  const PREF_KEY = 'musicvers.spotify.preferences';
+  const PKCE_KEY = 'musicvers.spotify.pkce';
+  const ERROR_KEY = 'musicvers.spotify.error';
 
   const DEFAULT_PREFS = { spotifyFirst: true, indiaSaavnFirst: true };
   const INDIAN_LANGUAGES = new Set([

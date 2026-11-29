@@ -17,13 +17,13 @@
   <circle cx="116" cy="59" r="6" fill="#e06c5d"/>
   <circle cx="136" cy="59" r="6" fill="#e3b341"/>
   <circle cx="156" cy="59" r="6" fill="#67b978"/>
-  <text x="186" y="64" font-family="Arial, sans-serif" font-size="13" fill="#6b645b">musicver / worker / musicatlas-proxy</text>
+  <text x="186" y="64" font-family="Arial, sans-serif" font-size="13" fill="#6b645b">musicvers / worker / musicatlas-proxy</text>
 
   <rect x="90" y="100" width="228" height="366" fill="#faf9fc"/>
   <line x1="318" y1="100" x2="318" y2="466" stroke="#e9e6ef"/>
 
   <g font-family="Arial, sans-serif" font-size="14" fill="#4a4553">
-    <text x="112" y="132">▾  musicver</text>
+    <text x="112" y="132">▾  musicvers</text>
     <text x="130" y="162">▸  docs</text>
     <text x="130" y="192">▸  backend</text>
     <text x="130" y="222">▾  worker</text>

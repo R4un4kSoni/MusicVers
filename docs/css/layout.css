@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · layout
+   MusicVers · layout
    No sidebar. A left-edge dynamic island unfolds on hover.
    ============================================================ */
 
@@ -534,12 +534,12 @@
 
 .search-glow--blue {
   left: -10%;
-  background: radial-gradient(ellipse at center, rgba(68, 132, 255, .8), transparent 68%);
+  background: radial-gradient(ellipse at center, rgba(68, 132, 255, .8), transparent 58%);
 }
 
 .search-glow--red {
   right: -10%;
-  background: radial-gradient(ellipse at center, rgba(255, 92, 92, .72), transparent 68%);
+  background: radial-gradient(ellipse at center, rgba(255, 92, 92, .72), transparent 58%);
 }
 
 .discover-hero .eyebrow { color: var(--ink-soft); }
@@ -909,6 +909,21 @@ input[type="text"]:focus, input[type="search"]:focus { border-color: rgba(var(--
 .soon-item strong { display: block; font-size: 12px; }
 .soon-item small { display: block; font-size: 9px; color: var(--ink-faint); letter-spacing: .12em; text-transform: uppercase; margin-top: 3px; }
 
+.soon-item--action {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s var(--ease-out), background .2s ease;
+}
+
+.soon-item--action:hover {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, .78);
+  transform: translateY(-2px);
+}
+
+.soon-item--action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* ---------------- report issue ---------------- */
 
 .report-shell {
@@ -1268,7 +1283,13 @@ input[type="text"]:focus, input[type="search"]:focus { border-color: rgba(var(--
   color: #fff;
 }
 
-.flow-visual { position: relative; display: grid; place-items: center; }
+.flow-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
 
 .flow-halo {
   position: absolute;
@@ -1313,11 +1334,174 @@ input[type="text"]:focus, input[type="search"]:focus { border-color: rgba(var(--
   z-index: 1;
   width: min(38vw, 430px);
   aspect-ratio: 1;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: repeating-radial-gradient(circle, rgba(255, 255, 255, .055) 0 1px, transparent 1px 5px), #14120f;
-  transform: translateX(24%);
-  box-shadow: 0 40px 90px rgba(0, 0, 0, .5);
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0) scale(.82) rotate(-12deg);
+  transition: transform .9s var(--ease-out) .08s, opacity .55s ease .08s;
 }
+
+.flow.is-open .flow-vinyl {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(36%) scale(1) rotate(0deg);
+}
+
+.flow.is-open .flow-vinyl:hover { transform: translateX(36%) scale(1.035) rotate(0deg); }
+.flow-vinyl:focus-visible { outline: 2px solid rgba(255, 255, 255, .9); outline-offset: 8px; }
+
+.flow.is-open .flow-vinyl.is-3d,
+.flow.is-open .flow-vinyl.is-3d:hover {
+  transform: translateX(36%) scale(1.06) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform .14s ease-out;
+  box-shadow: 0 50px 110px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .16);
+}
+
+.flow-vinyl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(var(--shine-angle, 120deg), rgba(255, 255, 255, .24), transparent 46%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+
+.flow-vinyl.is-3d::after { opacity: 1; }
+
+.flow-vinyl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+.flow-vinyl.has-3d .flow-vinyl-canvas,
+.vinyl3d-stage.has-3d .flow-vinyl-canvas { display: block; }
+.flow-vinyl.has-3d .flow-vinyl-disc,
+.flow-vinyl.has-3d::after { opacity: 0; }
+.flow-vinyl.has-3d .flow-vinyl-label { transform: none; }
+
+.vinyl3d-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 6, 10, .66);
+  -webkit-backdrop-filter: blur(24px) saturate(115%);
+  backdrop-filter: blur(24px) saturate(115%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .25s ease, visibility .25s ease;
+}
+
+.vinyl3d-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+
+.vinyl3d-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.vinyl3d-stage:active { cursor: grabbing; }
+
+.vinyl3d-close {
+  position: absolute;
+  top: clamp(18px, 3vw, 36px);
+  right: clamp(18px, 3vw, 36px);
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.vinyl3d-close:hover { background: rgba(255, 255, 255, .2); transform: rotate(90deg); }
+.vinyl3d-close:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+.vinyl3d-hint {
+  position: absolute;
+  bottom: clamp(18px, 3vw, 34px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .32);
+  color: rgba(255, 255, 255, .72);
+  font-size: 12px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+body.vinyl3d-open { overflow: hidden; }
+
+.flow-vinyl-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .12) 0 3%, transparent 3.5%),
+    repeating-radial-gradient(circle, rgba(255, 255, 255, .07) 0 1px, transparent 1px 5px),
+    conic-gradient(from 0deg, #1a1713, #0d0c0a, #1a1713, #0d0c0a, #1a1713),
+    #14120f;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  transform-style: preserve-3d;
+  animation: vinyl-spin 4.2s linear infinite;
+  animation-play-state: paused;
+}
+
+.flow.is-open.is-playing .flow-vinyl-disc { animation-play-state: running; }
+
+.flow-vinyl-label {
+  position: absolute;
+  inset: 33%;
+  border-radius: 50%;
+  background-image: var(--vinyl-art, none);
+  background-size: cover;
+  background-position: center;
+  border: 3px solid rgba(255, 255, 255, .16);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .4);
+  transition: transform .2s ease-out;
+}
+
+.flow-vinyl.is-3d .flow-vinyl-label { transform: translateZ(12px); }
+
+.flow-vinyl-label::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #0b0a09;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .18);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
 
 .flow-copy { max-width: 560px; }
 

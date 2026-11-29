@@ -1,9 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller recipe for the MusicVer v1.1.2 Windows executable.
+"""PyInstaller recipe for the MusicVers v1.1.3 Windows executable.
 
 Build from the project root:
 
-    python -m PyInstaller --noconfirm --clean packaging/windows/musicver.spec
+    python -m PyInstaller --noconfirm --clean packaging/windows/musicvers.spec
 """
 
 from pathlib import Path
@@ -13,7 +13,7 @@ from PyInstaller.utils.hooks import collect_submodules
 # SPECPATH is packaging/windows; project root is two levels up.
 SPECPATH = Path(SPECPATH)
 PROJECT_ROOT = SPECPATH.parent.parent
-ICON = SPECPATH / "musicver.ico"
+ICON = SPECPATH / "musicvers.ico"
 ENTRY = PROJECT_ROOT / "main.py"
 
 hidden_imports = [
@@ -89,7 +89,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name="MusicVer",
+    name="MusicVers",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

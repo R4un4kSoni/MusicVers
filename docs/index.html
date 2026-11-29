@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f5f1">
-  <title>musicVers</title>
+  <title>MusicVers</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="pwa/icon-192.png">
   <link rel="apple-touch-icon" href="pwa/icon-192.png">
@@ -14,13 +14,13 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=1196">
-  <link rel="stylesheet" href="css/layout.css?v=1196">
-  <link rel="stylesheet" href="css/components.css?v=1196">
-  <link rel="stylesheet" href="css/web.css?v=1196">
-  <link rel="stylesheet" href="css/mobile-redesign.css?v=1196">
-  <link rel="stylesheet" href="css/lyrics.css?v=1196">
-  <link rel="stylesheet" href="css/lyrics-published.css?v=1196" id="lyrics-published-css" disabled>
+  <link rel="stylesheet" href="css/base.css?v=1203">
+  <link rel="stylesheet" href="css/layout.css?v=1203">
+  <link rel="stylesheet" href="css/components.css?v=1203">
+  <link rel="stylesheet" href="css/web.css?v=1203">
+  <link rel="stylesheet" href="css/mobile-redesign.css?v=1203">
+  <link rel="stylesheet" href="css/lyrics.css?v=1203">
+  <link rel="stylesheet" href="css/lyrics-published.css?v=1203" id="lyrics-published-css" disabled>
 </head>
 
 <body>
@@ -35,16 +35,16 @@
   <div class="beta-notice" id="beta-notice" role="status" hidden>
     <span class="beta-notice__tag">V-BETA</span>
     <strong class="beta-notice__title">This web version is still being finished.</strong>
-    <span class="beta-notice__text">Thanks for testing MusicVer. Some parts may still change.</span>
+    <span class="beta-notice__text">Thanks for testing MusicVers. Some parts may still change.</span>
     <button class="beta-notice__close" id="beta-notice-close" aria-label="Dismiss notice" title="Dismiss notice"><span class="app-icon app-icon--cross-circle" aria-hidden="true"></span></button>
   </div>
 
   <div class="app" id="app">
 
-    <!-- ============ musicVer dynamic island ============ -->
+    <!-- ============ MusicVers dynamic island ============ -->
     <div class="edge-sensor" aria-hidden="true"></div>
-    <aside class="island" id="island" aria-label="musicVer navigation">
-      <button class="island-pearl" id="island-pearl" aria-label="Open musicVer navigation" aria-expanded="false">
+    <aside class="island" id="island" aria-label="MusicVers navigation">
+      <button class="island-pearl" id="island-pearl" aria-label="Open MusicVers navigation" aria-expanded="false">
         <span class="app-icon app-icon--island-icon" aria-hidden="true"></span>
         <span class="pearl-pulse"></span>
       </button>
@@ -134,9 +134,9 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="12" cy="19" r="1.4" /></svg>
             </button>
             <div class="top-menu__list" id="top-menu-list" role="menu" aria-hidden="true">
-              <button class="top-menu__item" id="top-flow" role="menuitem" aria-label="Open Flow State" title="Flow State">
+              <button class="top-menu__item" id="top-flow" role="menuitem" aria-label="Open Focus Mode" title="Focus Mode">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5" /></svg>
-                <span>Flow State</span>
+                <span>Focus Mode</span>
               </button>
               <button class="top-menu__item" data-nav="stats" role="menuitem" aria-label="Listening Stats" title="Listening Stats">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-7M20 16v-3" /></svg>
@@ -303,7 +303,7 @@
             <div class="rail rail--songs" id="english-songs"></div>
           </section>
 
-          <footer class="page-foot">musicVer · made for the way you listen</footer>
+          <footer class="page-foot">MusicVers · made for the way you listen</footer>
         </section>
 
         <!-- ---------------- DISCOVER ---------------- -->
@@ -627,7 +627,7 @@
                       <stop offset="0.78" stop-color="#c2cedd" stop-opacity=".75"/>
                       <stop offset="1" stop-color="#9aa8ba" stop-opacity=".14"/>
                     </linearGradient>
-                    <linearGradient id="musicver-silver" x1="130" y1="310" x2="290" y2="350" gradientUnits="userSpaceOnUse">
+                    <linearGradient id="musicvers-silver" x1="130" y1="310" x2="290" y2="350" gradientUnits="userSpaceOnUse">
                       <stop stop-color="#ffffff"/>
                       <stop offset="0.5" stop-color="#d8e2ee"/>
                       <stop offset="1" stop-color="#8e9bad"/>
@@ -655,7 +655,7 @@
                   </g>
                   <circle cx="210" cy="212" r="14" fill="none" stroke="#ffffff" stroke-opacity=".35"/>
                   <circle cx="210" cy="212" r="4.5" fill="#ffffff"/>
-                  <text x="210" y="344" text-anchor="middle" fill="url(#musicver-silver)" font-family="Georgia, 'Times New Roman', serif" font-size="46" letter-spacing="2" style="paint-order:stroke;stroke:#05070a;stroke-width:4px;stroke-opacity:.6">MusicVer</text>
+                  <text x="210" y="344" text-anchor="middle" fill="url(#musicvers-silver)" font-family="Georgia, 'Times New Roman', serif" font-size="46" letter-spacing="2" style="paint-order:stroke;stroke:#05070a;stroke-width:4px;stroke-opacity:.6">MusicVers</text>
                   <text x="210" y="374" text-anchor="middle" fill="#aebbcb" font-family="Arial, sans-serif" font-size="9.5" letter-spacing="5">REPORT · REFINE · REPLAY</text>
                   <rect x="130" y="404" width="160" height="1" fill="url(#report-silver)" opacity=".45"/>
                   <g fill="#dce6f2" opacity=".6">
@@ -666,7 +666,7 @@
                 </svg>
               </div>
               <div class="report-visual__copy">
-                <p class="eyebrow">MUSICVER SUPPORT</p>
+                <p class="eyebrow">MUSICVERS SUPPORT</p>
                 <h2>Help us make every session smoother.</h2>
                 <p>Share what happened and we’ll use your report to improve playback, discovery, and the overall experience.</p>
               </div>
@@ -687,7 +687,7 @@
                   <label class="field-label" for="report-description">Bug description <span>(required)</span></label>
                   <textarea id="report-description" name="description" required rows="7" maxlength="4000" placeholder="What happened? What were you doing when the issue occurred?"></textarea>
                 </div>
-                <p class="field-note report-note">FeedBack are sent to <strong>r91128577@gmail.com</strong> with the subject <strong>MusicVer report</strong>.</p>
+                <p class="field-note report-note">FeedBack are sent to <strong>r91128577@gmail.com</strong> with the subject <strong>MusicVers report</strong>.</p>
                 <p class="report-error" id="report-error" hidden></p>
                 <div class="report-actions">
                   <button type="submit" class="btn btn--dark" id="report-submit">Send FeedBack</button>
@@ -698,7 +698,7 @@
               <div class="report-thanks" id="report-thanks" hidden>
                 <span class="report-thanks__icon" aria-hidden="true">✓</span>
                 <p class="eyebrow">THANK YOU</p>
-                <h3>Thanks for helping improve MusicVer.</h3>
+                <h3>Thanks for helping improve MusicVers.</h3>
                 <p>Your email draft is ready to send to <strong>r91128577@gmail.com</strong>. We appreciate you taking the time to report this.</p>
                 <button type="button" class="btn btn--outline" id="report-another">Report another issue</button>
               </div>
@@ -711,7 +711,7 @@
           <div class="page-intro page-intro--tight">
             <p class="eyebrow">MADE PERSONAL</p>
             <h1>Your <em>Account.</em></h1>
-            <p class="page-intro__sub">Small things that make musicVer feel like yours.</p>
+            <p class="page-intro__sub">Small things that make MusicVers feel like yours.</p>
           </div>
 
           <div class="account-grid">
@@ -797,7 +797,7 @@
                 <input type="checkbox" id="setting-dark"><span class="switch"></span>
               </label>
               <label class="switch-row">
-                <span><strong>Flow State on play</strong><small>Open the immersive view when a song starts</small></span>
+                <span><strong>Focus Mode on play</strong><small>Open the immersive view when a song starts</small></span>
                 <input type="checkbox" id="setting-flow-auto"><span class="switch"></span>
               </label>
               <label class="switch-row">
@@ -826,7 +826,7 @@
               <div class="soon-grid">
                 <div class="soon-item"><span>☁</span><strong>Cloud sync</strong><small>Coming soon</small></div>
                 <div class="soon-item"><span>◉</span><strong>Connected devices</strong><small>Coming soon</small></div>
-                <div class="soon-item"><span>🧾</span><strong>Focus Mode</strong><small>Coming soon</small></div>
+                <button class="soon-item soon-item--action" type="button" id="focus-launch"><span>🧾</span><strong>Focus Mode</strong><small>Open now</small></button>
                 <div class="soon-item"><span>◎</span><strong>Equaliser</strong><small>Coming soon</small></div>
               </div>
             </div>
@@ -930,7 +930,7 @@
           <button class="back-btn" data-nav="account"><span class="app-icon app-icon--angle-left" aria-hidden="true"></span><span>Back to Account</span></button>
           <div class="wrapped-shell">
             <header class="wrapped-top">
-              <div class="wrapped-brand"><span class="wrapped-brand__mark">◈</span> musicVer <span>WRAPPED</span></div>
+              <div class="wrapped-brand"><span class="wrapped-brand__mark">◈</span> MusicVers <span>WRAPPED</span></div>
               <select id="stats-month" aria-label="Choose a month"></select>
             </header>
             <div class="wrapped-stage" id="wrapped-stage" aria-live="polite"></div>
@@ -946,9 +946,9 @@
     </main>
 
     <!-- ============ player ============ -->
-    <footer class="player" id="player" title="Double-click for Flow State">
+    <footer class="player" id="player" title="Double-click for Focus Mode">
       <div class="player-track">
-        <button class="player-art" id="player-cover" aria-label="Open Flow State">♪</button>
+        <button class="player-art" id="player-cover" aria-label="Open Focus Mode">♪</button>
         <div class="player-track__copy">
           <strong id="player-title">Nothing playing</strong>
           <span id="player-artist">Choose a song to begin</span>
@@ -1014,10 +1014,10 @@
     <div class="flow" id="flow" aria-hidden="true">
       <div class="flow-bg" id="flow-bg"></div>
       <div class="flow-grain" aria-hidden="true"></div>
-      <button class="flow-close" id="flow-close" aria-label="Close Flow State"><span class="app-icon app-icon--cross-circle" aria-hidden="true"></span></button>
+      <button class="flow-close" id="flow-close" aria-label="Close Focus Mode"><span class="app-icon app-icon--cross-circle" aria-hidden="true"></span></button>
       <div class="flow-topbar">
-        <button class="flow-back" id="flow-back" aria-label="Back from Flow State"><span class="app-icon app-icon--angle-left" aria-hidden="true"></span></button>
-        <strong>Now Playing</strong>
+        <button class="flow-back" id="flow-back" aria-label="Back from Focus Mode"><span class="app-icon app-icon--angle-left" aria-hidden="true"></span></button>
+        <strong>Focus Mode</strong>
         <span class="flow-topbar__spacer" aria-hidden="true"></span>
       </div>
       <button class="flow-like-top" id="flow-like-top" aria-label="Like current song" aria-pressed="false">♡</button>
@@ -1025,10 +1025,14 @@
         <div class="flow-visual">
           <div class="flow-halo"></div>
           <div class="flow-art" id="flow-cover">♪</div>
-          <div class="flow-vinyl" aria-hidden="true"></div>
+          <button class="flow-vinyl" id="flow-vinyl" type="button" aria-label="Vinyl control" title="3D vinyl view">
+            <span class="flow-vinyl-disc" aria-hidden="true">
+              <span class="flow-vinyl-label" id="flow-vinyl-label"></span>
+            </span>
+          </button>
         </div>
         <div class="flow-copy">
-          <p class="flow-kicker">FLOW STATE · NOW PLAYING</p>
+          <p class="flow-kicker">FOCUS MODE · NOW PLAYING</p>
           <h2 id="flow-title">Nothing playing</h2>
           <p class="flow-artist" id="flow-artist">Choose a song to begin</p>
           <p class="flow-album" id="flow-album"></p>
@@ -1056,6 +1060,13 @@
           <button class="flow-lyrics-open" id="flow-lyrics-open"><span class="app-icon app-icon--lyrics" aria-hidden="true"></span><span>See synced lyrics</span></button>
         </div>
       </div>
+    </div>
+
+    <!-- ============ full-screen 3D vinyl (PC only) ============ -->
+    <div class="vinyl3d-modal" id="vinyl3d-modal" aria-hidden="true">
+      <button class="vinyl3d-close" id="vinyl3d-close" type="button" aria-label="Close 3D vinyl view">×</button>
+      <div class="vinyl3d-stage" id="vinyl3d-stage" role="dialog" aria-modal="true" aria-label="3D vinyl view" tabindex="-1"></div>
+      <p class="vinyl3d-hint" aria-hidden="true">Drag to rotate · Scroll to zoom · Esc to close</p>
     </div>
 
     <!-- ============ interactive lyrics ============ -->
@@ -1146,20 +1157,22 @@
     <div class="toast-root" id="toast-root" aria-live="polite"></div>
   </div>
 
-  <script src="js/data.js?v=1196"></script>
-  <script src="js/artwork.js?v=1196"></script>
-  <script src="js/store.js?v=1196"></script>
-  <script src="js/web-seed.js?v=1196"></script>
-  <script src="js/web-jio-catalog.js?v=1196"></script>
-  <script src="js/spotify.js?v=1196"></script>
-  <script src="js/musicatlas.js?v=1196"></script>
-  <script src="js/web-api.js?v=1196"></script>
-  <script src="js/api.js?v=1196"></script>
-  <script src="js/player.js?v=1196"></script>
-  <script src="js/lyrics.js?v=1196"></script>
-  <script src="js/lyrics-published.js?v=1196"></script>
-  <script src="js/ui.js?v=1196"></script>
-  <script src="js/app.js?v=1196"></script>
+  <script src="js/data.js?v=1203"></script>
+  <script src="js/artwork.js?v=1203"></script>
+  <script src="js/store.js?v=1203"></script>
+  <script src="js/web-seed.js?v=1203"></script>
+  <script src="js/web-jio-catalog.js?v=1203"></script>
+  <script src="js/spotify.js?v=1203"></script>
+  <script src="js/musicatlas.js?v=1203"></script>
+  <script src="js/web-api.js?v=1203"></script>
+  <script src="js/api.js?v=1203"></script>
+  <script src="js/player.js?v=1203"></script>
+  <script src="js/lyrics.js?v=1203"></script>
+  <script src="js/lyrics-published.js?v=1203"></script>
+  <script src="js/vendor/three.min.js?v=1203"></script>
+  <script src="js/vinyl3d.js?v=1203"></script>
+  <script src="js/ui.js?v=1203"></script>
+  <script src="js/app.js?v=1203"></script>
 </body>
 
 </html>

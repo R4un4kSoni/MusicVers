@@ -4,7 +4,7 @@
 (function (MV) {
   'use strict';
 
-  var DB_NAME = 'musicver-artwork-v2';
+  var DB_NAME = 'musicvers-artwork-v2';
   var ITUNES_API = 'https://itunes.apple.com';
   var DB_STORE = 'images';
   var DB_VERSION = 1;

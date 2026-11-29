@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · backend bridge
+   MusicVers · backend bridge
    Uses the existing Python engine when running inside pywebview.
    Falls back to a silent, fully interactive preview in a browser.
    ============================================================ */
@@ -63,7 +63,7 @@
         live: true
       };
     } catch (error) {
-      console.info('musicVer: discovery unavailable', error.message);
+      console.info('MusicVers: discovery unavailable', error.message);
       return null;
     }
   }
@@ -82,7 +82,7 @@
           return { songs, albums, artists, source: 'online', success: true };
         }
       } catch (error) {
-        console.info('musicVer: online search unavailable', error.message);
+        console.info('MusicVers: online search unavailable', error.message);
       }
     }
 
@@ -106,7 +106,7 @@
         const normalized = tracks.map(D.normalizeTrack).filter(Boolean);
         if (normalized.length) return normalized;
       } catch (error) {
-        console.info('musicVer: album lookup unavailable', error.message);
+        console.info('MusicVers: album lookup unavailable', error.message);
       }
     }
     const matches = D.songs.filter((song) =>
@@ -168,7 +168,7 @@
         page: Number(page) || 0
       };
     } catch (error) {
-      console.info('musicVer: artist details unavailable', error.message);
+      console.info('MusicVers: artist details unavailable', error.message);
       return fillFallback();
     }
   }
@@ -181,7 +181,7 @@
         'get_jiosaavn_artist', String(artist.id), Number(page) || 0, Number(limit) || 20, 'songs');
       return ((response && response.songs) || []).map(D.normalizeTrack).filter(Boolean);
     } catch (error) {
-      console.info('musicVer: more artist songs unavailable', error.message);
+      console.info('MusicVers: more artist songs unavailable', error.message);
       return [];
     }
   }
@@ -361,7 +361,7 @@
         const response = await call('toggle_like_song', id);
         if (response && typeof response.liked === 'boolean') MV.store.setLike(track, response.liked);
       } catch (error) {
-        console.info('musicVer: like sync unavailable', error.message);
+        console.info('MusicVers: like sync unavailable', error.message);
       }
     }
     return MV.store.isLiked(track && track.id);
@@ -374,7 +374,7 @@
         const response = await call('create_playlist', name, cover || null);
         if (response && response.success) backendId = String(response.playlist_id);
       } catch (error) {
-        console.info('musicVer: playlist sync unavailable', error.message);
+        console.info('MusicVers: playlist sync unavailable', error.message);
       }
     }
     return MV.store.createPlaylist(name, cover, backendId);
@@ -384,7 +384,7 @@
     MV.store.setPlaylistCover(id, cover);
     if (isLive() && /^\d+$/.test(String(id))) {
       try { await call('set_playlist_cover', id, cover || null); }
-      catch (error) { console.info('musicVer: cover sync unavailable', error.message); }
+      catch (error) { console.info('MusicVers: cover sync unavailable', error.message); }
     }
   }
 
@@ -453,7 +453,7 @@
           language: album.language || ''
         });
       } catch (error) {
-        console.info('musicVer: album sync unavailable', error.message);
+        console.info('MusicVers: album sync unavailable', error.message);
       }
     }
     return added;
@@ -484,7 +484,7 @@
     MV.store.setPreference('theme', value);
     if (isLive()) {
       try { await call('set_theme', value); }
-      catch (error) { console.info('musicVer: theme sync unavailable', error.message); }
+      catch (error) { console.info('MusicVers: theme sync unavailable', error.message); }
     }
     return value;
   }
@@ -505,7 +505,7 @@
     MV.store.setProfile('picture', picture || '');
     if (isLive()) {
       try { await call('set_profile_picture', picture || ''); }
-      catch (error) { console.info('musicVer: profile picture sync unavailable', error.message); }
+      catch (error) { console.info('MusicVers: profile picture sync unavailable', error.message); }
     }
     return picture || '';
   }
@@ -524,7 +524,7 @@
         const local = await call('syncLibrary');
         if (local) return local;
       } catch (error) {
-        console.info('musicVer: local library sync unavailable', error.message);
+        console.info('MusicVers: local library sync unavailable', error.message);
       }
     }
 

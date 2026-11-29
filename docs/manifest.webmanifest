@@ -1,6 +1,6 @@
 {
-  "name": "musicVer — Full Songs",
-  "short_name": "musicVer",
+  "name": "MusicVers — Full Songs",
+  "short_name": "MusicVers",
   "description": "Your personal music home with full-length JioSaavn playback, mixes, saved albums and a monthly listening story.",
   "start_url": "./?source=pwa",
   "scope": "./",

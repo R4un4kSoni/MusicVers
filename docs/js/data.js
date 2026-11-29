@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · catalogue
+   MusicVers · catalogue
    Curated demo catalogue + normalisers for backend responses.
    All artwork is generated locally as SVG data URLs, so the UI
    looks complete even with no internet connection.
@@ -66,7 +66,7 @@
       '<text x="200" y="216" text-anchor="middle" font-family="Georgia,serif" font-size="104" ' +
       'font-style="italic" fill="rgba(255,255,255,.9)">' + xml(initials) + '</text>' +
       '<text x="200" y="262" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" ' +
-      'letter-spacing="5" fill="rgba(255,255,255,.72)">' + xml(String(label || 'MUSICVER').slice(0, 20).toUpperCase()) + '</text>' +
+      'letter-spacing="5" fill="rgba(255,255,255,.72)">' + xml(String(label || 'MUSICVERS').slice(0, 20).toUpperCase()) + '</text>' +
       '</svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
@@ -83,7 +83,7 @@
     else if (value && typeof value === 'object' && !Array.isArray(value)) {
       url = String(value.url || value.src || value.cover || '').trim();
     }
-    if (!url) return coverFor(seed || label || 'musicver', label || seed || 'musicver', round);
+    if (!url) return coverFor(seed || label || 'musicvers', label || seed || 'musicvers', round);
 
     if (url.indexOf('//') === 0) url = 'https:' + url;
     else if (/^http:\/\//i.test(url)) url = 'https://' + url.slice(7);

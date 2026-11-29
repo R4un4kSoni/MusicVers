@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · cinematic word-synced lyrics
+   MusicVers · cinematic word-synced lyrics
 
    Lyrics are metadata only. Enhanced LRC word stamps are used when
    present; ordinary synced lyrics get word times spread evenly
@@ -9,7 +9,7 @@
 (function (MV) {
   'use strict';
 
-  const CACHE_KEY = 'musicver.lyrics.cache.v1';
+  const CACHE_KEY = 'musicvers.lyrics.cache.v1';
   const MAX_CACHED = 40;
   const BASE_WORD_SECONDS = 0.42;
 

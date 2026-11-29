@@ -1,10 +1,10 @@
-# musicVer Web
+# MusicVers Web
 
 The static web build is published with GitHub Pages:
 
 **<https://r4un4ksoni.github.io/MusicVers/>**
 
-It uses the same `musicVer` interface as the Windows app, but runs entirely in
+It uses the same `MusicVers` interface as the Windows app, but runs entirely in
 the browser. No Python, VLC, or server account is required. A large V-beta
 notice appears when the web app opens because this build is still being
 finished; use its × button to dismiss it.
@@ -61,8 +61,8 @@ finished; use its × button to dismiss it.
 ## Where your data is saved
 
 All account-related data lives in your browser's local storage under the key
-`musicver.f3.v1`. A small offline cache of song metadata/stream URLs is kept in
-`musicver.web.cache.v1`, and an optional folder handle is kept in IndexedDB.
+`musicvers.f3.v1`. A small offline cache of song metadata/stream URLs is kept in
+`musicvers.web.cache.v1`, and an optional folder handle is kept in IndexedDB.
 
 Nothing is sent to this project's server. The app has no backend and no login.
 
@@ -107,10 +107,10 @@ verified source and finally keeps the placeholder, so broken-image icons are
 never shown. Visible artwork is loaded first, duplicate requests are shared, and
 no more than four image requests run at once.
 
-Working artwork bytes are cached in IndexedDB (`musicver-artwork-v2`) for 14 days
+Working artwork bytes are cached in IndexedDB (`musicvers-artwork-v2`) for 14 days
 when the image CDN allows CORS. If CORS is blocked, the image still displays
 normally but cannot be stored as a blob. Cache failures never stop rendering.
-To reset artwork storage, delete the `musicver-artwork-v2` database in site data.
+To reset artwork storage, delete the `musicvers-artwork-v2` database in site data.
 
 GitHub Pages does not need a backend. An optional, allowlisted Cloudflare Worker
 example is included at `worker/artwork-proxy.example.js`. It is disabled by
@@ -154,7 +154,7 @@ Client ID setup.
 ## MusicAtlas recommendations
 
 MusicAtlas is the primary Song Radio provider. It compares the sound of the seed
-recording and returns only track and artist names; musicVer never plays
+recording and returns only track and artist names; MusicVers never plays
 MusicAtlas audio or uses MusicAtlas artwork. Recommended names are matched to
 full-length JioSaavn streams at play time, and a known different language
 (Hindi ↔ English) is filtered out.
@@ -186,15 +186,15 @@ Open the site, then use your browser's site-data controls, or run this in the
 developer console:
 
 ```js
-localStorage.removeItem('musicver.f3.v1');
-localStorage.removeItem('musicver.web.cache.v1');
-localStorage.removeItem('musicver.web.discovery.v1');
-localStorage.removeItem('musicver.web.localLibrary.v1');
-localStorage.removeItem('musicver.web.folderName');
-localStorage.removeItem('musicver.musicatlas.proxy');
-localStorage.removeItem('musicver.musicatlas.error');
-indexedDB.deleteDatabase('musicver-web');
-indexedDB.deleteDatabase('musicver-artwork-v2');
+localStorage.removeItem('musicvers.f3.v1');
+localStorage.removeItem('musicvers.web.cache.v1');
+localStorage.removeItem('musicvers.web.discovery.v1');
+localStorage.removeItem('musicvers.web.localLibrary.v1');
+localStorage.removeItem('musicvers.web.folderName');
+localStorage.removeItem('musicvers.musicatlas.proxy');
+localStorage.removeItem('musicvers.musicatlas.error');
+indexedDB.deleteDatabase('musicvers-web');
+indexedDB.deleteDatabase('musicvers-artwork-v2');
 location.reload();
 ```
 

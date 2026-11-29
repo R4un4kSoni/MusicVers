@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · MusicAtlas recommendation layer
+   MusicVers · MusicAtlas recommendation layer
    Optional song-radio engine. MusicAtlas returns track and artist
    names from its public similarity index; audio is always resolved
    through our normal full-length JioSaavn pipeline. The deployed
@@ -12,16 +12,16 @@
 
   const MCP_URL = 'https://mcp.musicatlas.ai/mcp';
   const TOOL_NAME = 'find_similar_tracks';
-  const PROXY_STORAGE = 'musicver.musicatlas.proxy';
-  const ERROR_STORAGE = 'musicver.musicatlas.error';
+  const PROXY_STORAGE = 'musicvers.musicatlas.proxy';
+  const ERROR_STORAGE = 'musicvers.musicatlas.error';
   const CACHE_LIMIT = 80;
   const cache = new Map();
   const listeners = new Set();
 
   // Drop settings left behind by the previous provider.
   try {
-    localStorage.removeItem('musicver.lastfm.apiKey');
-    localStorage.removeItem('musicver.lastfm.error');
+    localStorage.removeItem('musicvers.lastfm.apiKey');
+    localStorage.removeItem('musicvers.lastfm.error');
   } catch (error) { /* private mode */ }
 
   function read(key) {

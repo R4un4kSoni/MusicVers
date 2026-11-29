@@ -34,7 +34,7 @@
   <circle cx="126" cy="349" r="13" fill="#efe6da"/>
   <text x="126" y="354" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#8b6f57">♪</text>
   <text x="150" y="345" font-family="monospace" font-size="14" fill="#24211d">find_similar_tracks</text>
-  <text x="150" y="365" font-family="Arial, sans-serif" font-size="12" fill="#6b645b">The one tool musicVer uses</text>
+  <text x="150" y="365" font-family="Arial, sans-serif" font-size="12" fill="#6b645b">The one tool MusicVers uses</text>
 
   <rect x="452" y="316" width="332" height="66" rx="12" fill="#ffffff" stroke="#e4e0d9"/>
   <circle cx="482" cy="349" r="13" fill="#e7f1e8"/>

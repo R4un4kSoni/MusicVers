@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · interface
+   MusicVers · interface
    Renders every page and wires all visual interactions.
    ============================================================ */
 
@@ -12,7 +12,7 @@
   let modalClose = null;
   let coverCallback = null;
   let heroTimer = null;
-  const PENDING_SPOTIFY_IMPORT_KEY = 'musicver.spotify.pendingImport';
+  const PENDING_SPOTIFY_IMPORT_KEY = 'musicvers.spotify.pendingImport';
   const EQ_PRESETS = {
     flat: [0, 0, 0, 0, 0],
     bass: [6, 3, 0, -1, -1],
@@ -640,7 +640,7 @@
 
   /** A new seed on every page load keeps the home mixes feeling fresh. */
   function nextHomeRefreshId() {
-    const key = 'musicver.home.refresh';
+    const key = 'musicvers.home.refresh';
     // localStorage survives new tabs too, so even a fresh window gets a new
     // mix instead of replaying the first-ever feed.
     try {
@@ -2231,7 +2231,7 @@
     const album = {
       id: 'songmix-' + String(song.id || D.hash(song.title)).replace(/\W/g, ''),
       title: (song.album || song.title) + ' Mix',
-      artist: song.artist || 'MusicVer Mix',
+      artist: song.artist || 'MusicVers Mix',
       cover: song.cover,
       kind: 'mix',
       generated: true
@@ -2494,7 +2494,7 @@
     const album = {
       id: 'songradio-' + String(song.id || D.hash(song.title)).replace(/\W/g, ''),
       title: song.title + ' Radio',
-      artist: song.artist || 'MusicVer Radio',
+      artist: song.artist || 'MusicVers Radio',
       cover: song.cover,
       language: language || song.language || '',
       kind: 'mix',
@@ -2518,7 +2518,7 @@
     const album = {
       id: 'languagemix-' + name.toLowerCase(),
       title: name + ' Hits · 50 Songs',
-      artist: 'MusicVer Mix',
+      artist: 'MusicVers Mix',
       cover: tracks[0] && tracks[0].cover,
       language: name,
       kind: 'mix',
@@ -2914,6 +2914,7 @@
     const track = snap && snap.current;
     const play = el('flow-play');
     play.innerHTML = playIcon(Boolean(snap && snap.playing));
+    el('flow').classList.toggle('is-playing', Boolean(snap && snap.playing));
     el('flow-shuffle').classList.toggle('is-on', Boolean(snap && snap.shuffle));
     el('flow-repeat').classList.toggle('is-on', Boolean(snap && snap.repeat !== 'off'));
 
@@ -2921,7 +2922,44 @@
     el('flow-title').textContent = track.title;
     el('flow-artist').textContent = track.artist;
     el('flow-album').textContent = track.album || '';
-    el('flow-cover').innerHTML = image(track.cover, track.title, false, track, 'song', true);
+    const flowCover = el('flow-cover');
+    const coverSource = track.cover && typeof track.cover === 'object'
+      ? (track.cover.url || track.cover.src || track.cover.cover || '')
+      : (track.cover || '');
+    const coverKey = [track.id, track.title, String(coverSource)].join('|');
+    if (flowCover.dataset.coverKey !== coverKey) {
+      flowCover.innerHTML = image(track.cover, track.title, false, track, 'song', true);
+      flowCover.dataset.coverKey = coverKey;
+    }
+    const pcVinyl = isPcVinyl();
+    if (pcVinyl) {
+      flowCover.removeAttribute('aria-label');
+      flowCover.removeAttribute('title');
+      flowCover.removeAttribute('role');
+      flowCover.removeAttribute('tabindex');
+    } else {
+      const coverLabel = (snap && snap.playing ? 'Pause ' : 'Play ') + track.title;
+      flowCover.setAttribute('role', 'button');
+      flowCover.setAttribute('tabindex', '0');
+      flowCover.setAttribute('aria-label', coverLabel);
+      flowCover.title = coverLabel;
+    }
+    const vinyl = el('flow-vinyl');
+    if (vinyl) {
+      const vinylCover = D.normalizeCover(track.cover, track.title, track.title);
+      vinyl.style.setProperty('--vinyl-art', 'url("' + String(vinylCover).replace(/"/g, '%22') + '")');
+      if (pcVinyl) {
+        vinyl.setAttribute('aria-label', track.title + ' · open 3D vinyl view');
+        vinyl.title = '3D vinyl view · drag to rotate, scroll to zoom';
+        if (MV.vinyl3d) {
+          MV.vinyl3d.setTrack(track, vinylCover, D.coverFor(track.title, track.title, true));
+          MV.vinyl3d.setPlaying(Boolean(snap && snap.playing));
+        }
+      } else {
+        vinyl.setAttribute('aria-label', (snap && snap.playing ? 'Pause ' : 'Play ') + track.title);
+        vinyl.title = snap && snap.playing ? 'Pause' : 'Play';
+      }
+    }
     if (MV.artwork) MV.artwork.background(el('flow-bg'), track, 'song');
     else {
       const flowCover = D.normalizeCover(track.cover, track.title, track.title);
@@ -2951,7 +2989,7 @@
   }
 
   function openFlow() {
-    if (!MV.player.state.current) { toast('Play a song to enter Flow State.'); return; }
+    if (!MV.player.state.current) { toast('Play a song to enter Focus Mode.'); return; }
     const flow = el('flow');
     flow.classList.add('is-open');
     flow.setAttribute('aria-hidden', 'false');
@@ -2960,11 +2998,228 @@
   }
 
   function closeFlow() {
+    closeVinyl3d();
     const flow = el('flow');
     releaseFocus(flow, '#top-flow');
     flow.classList.remove('is-open');
+    flow.classList.remove('is-playing');
     flow.setAttribute('aria-hidden', 'true');
     flow.inert = true;
+    ['flow-vinyl', 'flow-cover'].forEach((id) => {
+      const control = el(id);
+      if (!control) return;
+      control.classList.remove('is-3d');
+      control.setAttribute('aria-pressed', 'false');
+      control.style.removeProperty('--tilt-x');
+      control.style.removeProperty('--tilt-y');
+      control.style.removeProperty('--shine-angle');
+    });
+  }
+
+  function isPcVinyl() {
+    return typeof window.matchMedia === 'function' &&
+      window.matchMedia('(min-width: 1101px)').matches;
+  }
+
+  function wirePlayControl(control) {
+    if (!control || control.dataset.playWired) return;
+    control.dataset.playWired = '1';
+    if (control.tagName !== 'BUTTON') {
+      control.setAttribute('role', 'button');
+      control.setAttribute('tabindex', '0');
+    }
+    control.addEventListener('click', () => MV.player.toggle());
+    control.addEventListener('keydown', (event) => {
+      if (control.tagName === 'BUTTON') return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        MV.player.toggle();
+      }
+    });
+  }
+
+  // Fallback for PCs where WebGL is unavailable. The normal PC path uses the
+  // real Three.js model in MV.vinyl3d.
+  function wireCssVinyl(control) {
+    control.setAttribute('aria-pressed', 'false');
+    let tiltX = 0;
+    let tiltY = 0;
+
+    function applyTilt() {
+      control.style.setProperty('--tilt-x', tiltX + 'deg');
+      control.style.setProperty('--tilt-y', tiltY + 'deg');
+      control.style.setProperty('--shine-angle', (120 + tiltY * 2) + 'deg');
+    }
+
+    function close() {
+      control.classList.remove('is-3d');
+      control.setAttribute('aria-pressed', 'false');
+      tiltX = 0;
+      tiltY = 0;
+      applyTilt();
+    }
+
+    control.addEventListener('click', () => {
+      if (control.classList.contains('is-3d')) { close(); return; }
+      control.classList.add('is-3d');
+      control.setAttribute('aria-pressed', 'true');
+    });
+
+    control.addEventListener('pointermove', (event) => {
+      if (!control.classList.contains('is-3d')) return;
+      const rect = control.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = ((event.clientX - rect.left) / rect.width - .5) * 2;
+      const py = ((event.clientY - rect.top) / rect.height - .5) * 2;
+      tiltX = Number((-py * 16).toFixed(2));
+      tiltY = Number((px * 16).toFixed(2));
+      applyTilt();
+    });
+
+    control.addEventListener('pointerleave', () => {
+      if (control.classList.contains('is-3d')) close();
+    });
+
+    control.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); close(); }
+    });
+  }
+
+  let vinyl3dRestoreFocus = null;
+
+  function openVinyl3d(control) {
+    const modal = el('vinyl3d-modal');
+    const stage = el('vinyl3d-stage');
+    if (!modal || !stage || !MV.vinyl3d) return false;
+    const opened = MV.vinyl3d.activate(control, stage);
+    if (!opened) return false;
+    vinyl3dRestoreFocus = document.activeElement;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('vinyl3d-open');
+    const flow = el('flow');
+    if (flow) flow.inert = true;
+    control.classList.add('is-3d');
+    control.setAttribute('aria-pressed', 'true');
+    stage.focus();
+    return true;
+  }
+
+  function closeVinyl3d() {
+    const modal = el('vinyl3d-modal');
+    if (!modal || !modal.classList.contains('is-open')) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('vinyl3d-open');
+    if (MV.vinyl3d) {
+      MV.vinyl3d.reset();
+      MV.vinyl3d.deactivate();
+    }
+    const stage = el('vinyl3d-stage');
+    if (stage) stage.classList.remove('has-3d');
+    ['flow-vinyl', 'flow-cover'].forEach((id) => {
+      const control = el(id);
+      if (!control) return;
+      control.classList.remove('is-3d');
+      control.setAttribute('aria-pressed', 'false');
+      control.style.removeProperty('--tilt-x');
+      control.style.removeProperty('--tilt-y');
+      control.style.removeProperty('--shine-angle');
+    });
+    const flow = el('flow');
+    if (flow && flow.classList.contains('is-open')) flow.inert = false;
+    if (vinyl3dRestoreFocus && document.contains(vinyl3dRestoreFocus)) vinyl3dRestoreFocus.focus();
+    vinyl3dRestoreFocus = null;
+  }
+
+  function wireVinyl3dModal() {
+    const modal = el('vinyl3d-modal');
+    const stage = el('vinyl3d-stage');
+    if (!modal || !stage || modal.dataset.wired) return;
+    modal.dataset.wired = '1';
+
+    const closeButton = el('vinyl3d-close');
+    if (closeButton) closeButton.addEventListener('click', closeVinyl3d);
+
+    modal.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeVinyl3d();
+      }
+    });
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      dragging = true;
+      startX = event.clientX;
+      startY = event.clientY;
+      try { stage.setPointerCapture(event.pointerId); } catch (error) { /* capture is optional */ }
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!dragging || !MV.vinyl3d.isActive()) return;
+      MV.vinyl3d.orbit(event.clientX - startX, event.clientY - startY);
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+
+    function finishDrag(event) {
+      dragging = false;
+      try { stage.releasePointerCapture(event.pointerId); } catch (error) { /* capture is optional */ }
+    }
+
+    stage.addEventListener('pointerup', finishDrag);
+    stage.addEventListener('pointercancel', finishDrag);
+
+    stage.addEventListener('wheel', (event) => {
+      if (!MV.vinyl3d.isActive()) return;
+      event.preventDefault();
+      MV.vinyl3d.zoom(event.deltaY);
+    }, { passive: false });
+
+    stage.addEventListener('keydown', (event) => {
+      if (!MV.vinyl3d.isActive()) return;
+      const step = 16;
+      if (event.key === 'ArrowLeft') MV.vinyl3d.orbit(-step, 0);
+      else if (event.key === 'ArrowRight') MV.vinyl3d.orbit(step, 0);
+      else if (event.key === 'ArrowUp') MV.vinyl3d.orbit(0, -step);
+      else if (event.key === 'ArrowDown') MV.vinyl3d.orbit(0, step);
+      else return;
+      event.preventDefault();
+    });
+  }
+
+  function wireVinylControl(control) {
+    if (!control || control.dataset.vinylWired) return;
+    control.dataset.vinylWired = '1';
+
+    if (!isPcVinyl() || !MV.vinyl3d || !MV.vinyl3d.available()) {
+      if (isPcVinyl()) wireCssVinyl(control);
+      else wirePlayControl(control);
+      return;
+    }
+
+    control.setAttribute('aria-pressed', 'false');
+    wireVinyl3dModal();
+    control.addEventListener('click', () => {
+      if (MV.vinyl3d.isActive()) closeVinyl3d();
+      else openVinyl3d(control);
+    });
+  }
+
+  function wireFocusVinyl() {
+    const vinyl = el('flow-vinyl');
+    if (vinyl) wireVinylControl(vinyl);
+    // The cover is only a play/pause control on Android-sized layouts; the
+    // WebGL model is never wired up there.
+    if (!isPcVinyl()) {
+      const flowCover = el('flow-cover');
+      if (flowCover) wirePlayControl(flowCover);
+    }
   }
 
   /* ---------------- navigation ---------------- */
@@ -3421,6 +3676,9 @@
     el('album-save').onclick = async () => {
       if (MV.albumState) await doSaveAlbum(MV.albumState.album);
     };
+    wireFocusVinyl();
+    const focusLaunch = el('focus-launch');
+    if (focusLaunch) focusLaunch.onclick = () => openFlow();
     el('player-cover').onclick = () => openFlow();
     const playerTrack = document.querySelector('.player-track');
     if (playerTrack) playerTrack.addEventListener('click', (event) => {
@@ -3747,7 +4005,7 @@
         }
 
         if (error) error.hidden = true;
-        const subject = 'MusicVer report';
+        const subject = 'MusicVers report';
         const body = [
           'Name: ' + (name || 'Not provided'),
           'Email: ' + email,
@@ -3958,7 +4216,7 @@
     return [
       {
         theme: 'intro',
-        html: '<p class="wrapped-kicker">musicVer wrapped</p>' +
+        html: '<p class="wrapped-kicker">MusicVers wrapped</p>' +
           '<h2 class="wrapped-title">Your <em>' + esc(stats.monthName) + '</em> in sound.</h2>' +
           '<p class="wrapped-copy">' + (empty
             ? 'No plays recorded yet. Play a few songs and come back to unwrap your month.'
@@ -4327,7 +4585,7 @@
       if (active && active.id === 'page-stats') renderStatsPage();
       if (active && active.id === 'page-advanced') renderAdvanced();
     });
-    const inDesktop = /Electron|MusicVer/i.test(navigator.userAgent || '');
+    const inDesktop = /Electron|MusicVers/i.test(navigator.userAgent || '');
     document.documentElement.classList.toggle('is-desktop', inDesktop);
     window.addEventListener('resize', () => {
       const pages = document.querySelector('.pages');

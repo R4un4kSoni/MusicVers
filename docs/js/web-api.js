@@ -1,5 +1,5 @@
 /* ============================================================
-   musicVer · static web bridge
+   MusicVers · static web bridge
    Replaces the Python/pywebview engine on GitHub Pages.
 
    - live catalogue: JioSaavn-compatible APIs + itunes.apple.com (JSONP)
@@ -16,13 +16,13 @@
   const DEFAULT_API = 'https://saavn.sumit.co/api';
   const JIO_LIVE_APIS = ['https://saavnx.vercel.app/api', DEFAULT_API];
   const ITUNES_API = 'https://itunes.apple.com';
-  const API_BASE_KEY = 'musicver.web.apiBase';
-  const CACHE_KEY = 'musicver.web.cache.v2';
-  const DISCOVERY_KEY = 'musicver.web.discovery.v2';
-  const LIBRARY_KEY = 'musicver.web.localLibrary.v1';
-  const SPOTIFY_META_KEY = 'musicver.web.spotifyMeta.v1';
+  const API_BASE_KEY = 'musicvers.web.apiBase';
+  const CACHE_KEY = 'musicvers.web.cache.v2';
+  const DISCOVERY_KEY = 'musicvers.web.discovery.v2';
+  const LIBRARY_KEY = 'musicvers.web.localLibrary.v1';
+  const SPOTIFY_META_KEY = 'musicvers.web.spotifyMeta.v1';
   const MAX_STORED_SPOTIFY_META = 600;
-  const FOLDER_KEY = 'musicver.web.folderName';
+  const FOLDER_KEY = 'musicvers.web.folderName';
   const EQ_FREQUENCIES = [60, 250, 1000, 4000, 12000];
 
   const apiBase = read(API_BASE_KEY) || DEFAULT_API;
@@ -590,7 +590,7 @@
           lastError = error;
         }
       }
-      if (lastError) console.info('musicVer: live JioSaavn search unavailable', lastError.message);
+      if (lastError) console.info('MusicVers: live JioSaavn search unavailable', lastError.message);
       jioLiveSearchCache.set(cacheKey, []);
       return [];
     }());
@@ -1256,7 +1256,7 @@
         tail.connect(eqWetGain);
         eqWetGain.connect(audioContext.destination);
       } catch (error) {
-        console.warn('musicVer: equalizer could not start', error);
+        console.warn('MusicVers: equalizer could not start', error);
         audioGraphFailed = true;
         audioContext = null;
         eqSource = null;
@@ -1494,7 +1494,7 @@
   function openSettingsDb() {
     return new Promise((resolve, reject) => {
       if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
-      const request = indexedDB.open('musicver-web', 1);
+      const request = indexedDB.open('musicvers-web', 1);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains('settings')) {
           request.result.createObjectStore('settings');
@@ -1560,7 +1560,7 @@
   async function chooseMusicFolder() {
     if (window.showDirectoryPicker) {
       try {
-        const handle = await window.showDirectoryPicker({ id: 'musicver', mode: 'read' });
+        const handle = await window.showDirectoryPicker({ id: 'musicvers', mode: 'read' });
         if (handle.queryPermission) {
           const permission = await handle.queryPermission({ mode: 'read' });
           if (permission === 'prompt') await handle.requestPermission({ mode: 'read' });
