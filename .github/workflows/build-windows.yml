@@ -40,32 +40,32 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-build.txt
 
-      - name: Build MusicVer.exe
-        run: python -m PyInstaller --noconfirm --clean packaging\windows\musicver.spec
+      - name: Build MusicVers.exe
+        run: python -m PyInstaller --noconfirm --clean packaging\windows\musicvers.spec
 
       - name: Prepare download package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release | Out-Null
-          Copy-Item dist\MusicVer.exe release\MusicVer.exe
+          Copy-Item dist\MusicVers.exe release\MusicVers.exe
           Copy-Item docs\WINDOWS-GUIDE.md release\HOW-TO-USE.md
           Copy-Item docs\THIRD-PARTY-NOTICES.md release\THIRD-PARTY-NOTICES.md
           Copy-Item requirements.txt release\requirements.txt
-          Compress-Archive -Path release\* -DestinationPath "MusicVer-$env:VERSION-windows.zip" -Force
-          Get-ChildItem dist\MusicVer.exe, "MusicVer-$env:VERSION-windows.zip" | Select-Object Name, Length
+          Compress-Archive -Path release\* -DestinationPath "MusicVers-$env:VERSION-windows.zip" -Force
+          Get-ChildItem dist\MusicVers.exe, "MusicVers-$env:VERSION-windows.zip" | Select-Object Name, Length
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.VERSION }}
-          name: MusicVer ${{ env.VERSION }}
+          name: MusicVers ${{ env.VERSION }}
           draft: false
           prerelease: false
           generate_release_notes: true
           body: |
-            ## MusicVer ${{ env.VERSION }} for Windows
+            ## MusicVers ${{ env.VERSION }} for Windows
 
-            Download **MusicVer.exe** (single file) or the ZIP with the guide
+            Download **MusicVers.exe** (single file) or the ZIP with the guide
             and dependency list.
 
             Requires 64-bit VLC for audio: https://www.videolan.org/vlc/
@@ -73,7 +73,7 @@ jobs:
             See [WINDOWS-GUIDE.md](https://github.com/R4un4kSoni/MusicVers/blob/main/docs/WINDOWS-GUIDE.md)
             for installation, first-run SmartScreen guidance and troubleshooting.
           files: |
-            dist/MusicVer.exe
-            MusicVer-${{ env.VERSION }}-windows.zip
+            dist/MusicVers.exe
+            MusicVers-${{ env.VERSION }}-windows.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
