@@ -34,6 +34,8 @@
   let autoAdvanceHandled = false;
   let pauseGraceUntil = 0;
   let flowOpened = false;
+  let segmentTimer = null;
+  let segmentToken = 0;
 
   function notify() {
     document.dispatchEvent(new CustomEvent('mv:player', { detail: snapshot() }));
@@ -152,6 +154,9 @@
     autoAdvanceHandled = false;
 
     const settings = options || {};
+    // A preview owns the playback clock until it ends; any other playback
+    // intent cancels its stop timer.
+    if (!settings.preview) stopSegment();
     if (Array.isArray(list) && list.length) {
       state.queue = list.map(prepare).filter(Boolean);
       state.index = findIndex(state.queue, prepared);
@@ -236,8 +241,38 @@
     }
   }
 
+  /** Play only a saved word/lyric range, then pause at its end. */
+  async function playSegment(track, start, end) {
+    const begin = Math.max(0, Number(start) || 0);
+    const finish = Math.max(begin + 0.5, Number(end) || begin + 5);
+    stopSegment();
+    const token = segmentToken;
+    await play(track, [track], { startAt: begin, preview: true });
+    if (token !== segmentToken) return;
+    MV.api.seek(begin);
+    state.elapsed = begin;
+    state.lastTick = Date.now();
+    notify();
+    segmentTimer = setTimeout(() => {
+      segmentTimer = null;
+      if (token !== segmentToken) return;
+      MV.api.pause();
+      state.playing = false;
+      state.elapsed = finish;
+      notify();
+    }, Math.min(30000, (finish - begin) * 1000));
+  }
+
+  function stopSegment() {
+    segmentToken += 1;
+    if (!segmentTimer) return;
+    clearTimeout(segmentTimer);
+    segmentTimer = null;
+  }
+
   async function toggle() {
     if (toggleBusy) return;
+    stopSegment();
     if (!state.current) {
       play(D.songs[0]);
       return;
@@ -268,6 +303,7 @@
   }
 
   function next(manual) {
+    stopSegment();
     if (!state.queue.length) return;
     if (!manual && state.repeat === 'one' && state.current) {
       state.elapsed = 0;
@@ -318,6 +354,7 @@
   }
 
   function previous() {
+    stopSegment();
     if (!state.queue.length) return;
 
     // Shuffle navigation — verbatim behaviour from the old player.
@@ -341,6 +378,7 @@
   }
 
   function seekRatio(ratio) {
+    stopSegment();
     if (!state.current) return;
     const value = Math.max(0, Math.min(1, ratio));
     state.elapsed = Math.round(value * (state.duration || 0));
@@ -479,7 +517,7 @@
   MV.player = {
     state,
     snapshot, trackKey,
-    play, toggle, next, previous, seekRatio, setVolume, toggleMute,
+    play, playSegment, stopSegment, toggle, next, previous, seekRatio, setVolume, toggleMute,
     toggleShuffle, cycleRepeat, enqueue, removeFromQueue,
     currentAlbum, applyAccent, notify
   };

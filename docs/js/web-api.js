@@ -541,6 +541,24 @@
     return (items || []).map((item) => jioFullTrackFor(item) || item);
   }
 
+  function isLocalDesktop() {
+    return /^http:\/\/127\.0\.0\.1:\d+$/.test(location.origin);
+  }
+
+  let jioWebSearchAvailable = true;
+
+  async function jioWebSearch(query) {
+    if (!isLocalDesktop() || !jioWebSearchAvailable) return null;
+    try {
+      const data = await fetchJson(location.origin, '/__jio/search?q=' + encodeURIComponent(query));
+      if (!data || !data.success || !Array.isArray(data.results)) return null;
+      return data.results;
+    } catch (error) {
+      jioWebSearchAvailable = false;
+      return null;
+    }
+  }
+
   function jioBadTrack(track) {
     const text = jioNorm([track && track.title, track && track.artist, track && track.album].join(' '));
     return /\b(karaoke|instrumental|tribute|emulation|cover version|sped up|slowed|nightcore|performed by)\b/.test(text);
@@ -937,10 +955,9 @@
     });
   }
 
-  function rankTracks(tracks, query, spotifyFirst, intent) {
+  function rankTracks(tracks, query) {
     const needle = String(query || '').trim().toLowerCase();
     if (!needle) return tracks;
-    const artistWords = searchWords(intent && intent.artist);
     return tracks.map((track, index) => {
       const title = String(track.title || '').toLowerCase();
       const artist = String(track.artist || '').toLowerCase();
@@ -949,11 +966,8 @@
       else if (title === needle) score = 5;
       else if (artist.indexOf(needle) >= 0 || title.indexOf(needle) >= 0) score = 4;
       else if (needle.split(/\s+/).some((part) => part && (artist.indexOf(part) >= 0 || title.indexOf(part) >= 0))) score = 2;
-      if (artistWords.length &&
-          coverageCount(artist, artistWords) >= Math.ceil(artistWords.length / 2)) score += 5;
       if (track.provider === 'jiosaavn' && (track.downloadUrl || []).length &&
-          Number(track.duration) > 40) score += spotifyFirst ? 2 : 8;
-      if (track.provider === 'spotify' && spotifyFirst) score += 9;
+          Number(track.duration) > 40) score += 8;
       if (track.provider === 'itunes') score -= 4;
       return { track, score, index };
     }).sort((a, b) => b.score - a.score || a.index - b.index).map((entry) => entry.track);
@@ -1000,6 +1014,27 @@
   }
 
   function apiFetch(path) { return fetchJson(apiBase, path); }
+
+  function resultsOf(container) {
+    return (container && Array.isArray(container.results)) ? container.results : [];
+  }
+
+  async function searchCatalogue(query) {
+    const needle = encodeURIComponent(query);
+    const [global, songResults] = await Promise.all([
+      apiFetch('/search?query=' + needle),
+      apiFetch('/search/songs?query=' + needle + '&limit=20')
+    ]);
+    const source = global && global.data ? global.data : {};
+    // The dedicated song search includes downloadUrl values, so cache those
+    // tracks; the global search is used for albums and artists.
+    const songSource = songResults && songResults.data ? songResults.data : source.songs;
+    const songs = resultsOf(songSource).map(toTrackRaw).filter(Boolean);
+    const albums = resultsOf(source.albums).map(toAlbumRaw).filter(Boolean);
+    const artists = resultsOf(source.artists).map(toArtistRaw).filter(Boolean);
+    rememberStreams(songs.slice(0, 40));
+    return { songs: songs, albums: albums, artists: artists };
+  }
 
   /* Artist profiles are thin on the default Jio mirror: some artists resolve
      with zero albums/singles there while the secondary API still has the full
@@ -1621,80 +1656,46 @@
       const needle = String(query || '').trim();
       if (!needle) return { success: true, results: [], albums: [], artists: [], source: 'online' };
       try {
-        const queries = searchQueryVariants(needle);
-        const spotifySettled = await Promise.allSettled([
-          MV.spotify ? MV.spotify.search(needle)
-            : Promise.resolve({ available: false, tracks: [], albums: [], artists: [] })
+        const [jioResult, songResult, artistResult, jioWebResult, liveResult] = await Promise.allSettled([
+          searchCatalogue(needle),
+          itunesSearchSongs(needle, 20),
+          itunesSearchArtists(needle, 10),
+          jioWebSearch(needle),
+          jioLiveSearch(needle, 30)
         ]);
-        const spotify = spotifySettled[0].status === 'fulfilled'
-          ? spotifySettled[0].value
-          : { available: false, tracks: [], albums: [], artists: [] };
-
-        /* Search metadata comes from Spotify and iTunes only. JioSaavn is not
-           queried here; it is used later, when playback needs a full stream. */
-        let itunesSongs = [];
-        let itunesAlbums = [];
-        let itunesArtists = [];
-        for (const text of queries) {
-          const [songSettled, albumSettled, artistSettled] = await Promise.allSettled([
-            itunesSearchSongs(text, 20),
-            itunesSearchAlbums(text, 12),
-            itunesSearchArtists(text, 10)
-          ]);
-          if (songSettled.status === 'fulfilled') itunesSongs = itunesSongs.concat(songSettled.value);
-          if (albumSettled.status === 'fulfilled') itunesAlbums = itunesAlbums.concat(albumSettled.value);
-          if (artistSettled.status === 'fulfilled') itunesArtists = itunesArtists.concat(artistSettled.value);
-          if (itunesSongs.length && itunesAlbums.length) break;
-        }
-
+        const jio = jioResult.status === 'fulfilled'
+          ? jioResult.value : { songs: [], albums: [], artists: [] };
+        const itunesSongs = songResult.status === 'fulfilled' ? songResult.value : [];
+        const itunesArtists = artistResult.status === 'fulfilled' ? artistResult.value : [];
         const songArtists = itunesSongs.slice(0, 8)
           .map((track) => toItunesArtistRaw(track.raw)).filter(Boolean);
-        const songAlbums = itunesSongs.slice(0, 12)
-          .map((track) => toItunesAlbumRaw(track.raw)).filter(Boolean);
+        const dynamicJio = jioWebResult.status === 'fulfilled' && Array.isArray(jioWebResult.value)
+          ? jioWebResult.value.map((item) => toJioFullTrack(item.id, {
+            title: item.title,
+            artist: item.artist,
+            album: item.album,
+            duration: item.duration,
+            cover: item.cover,
+            raw: item
+          })).filter(Boolean) : [];
+        const liveJio = liveResult.status === 'fulfilled' ? liveResult.value : [];
 
-        const intent = parseSearchIntent(needle);
-        const inferredArtist = inferIntentArtist(
-          intent, (spotify.artists || []).concat(itunesArtists, songArtists)
-        );
-        if (inferredArtist && !intent.artist) {
-          intent.artist = inferredArtist;
-          intent.title = stripTrailingArtist(intent.title, inferredArtist);
-          intent.words = searchWords(intent.title + ' ' + intent.artist);
+        const catalogMatches = searchJioCatalog(needle, 15);
+        let songs = dedupeById(liveJio.concat(catalogMatches, dynamicJio, mapToJioFull(jio.songs)));
+        if (songs.length < 6) {
+          songs = dedupeById(songs.concat(mapToJioFull(itunesSongs)));
         }
-
-        rememberSpotify(spotify.tracks);
-        rememberSpotifyCollections(spotify.albums, spotify.artists);
-        let songs = dedupeBy(
-          spotify.tracks.concat(mapToJioFull(itunesSongs)), spotifyTrackKey
-        );
-        const relevantSongs = filterRelevant(songs, intent, 'song');
-        songs = rankTracks(
-          relevantSongs.length ? relevantSongs : songs,
-          queries[0] || needle, true, intent
-        ).slice(0, 40);
-
-        const albumPool = dedupeBy(
-          spotify.albums.concat(itunesAlbums, songAlbums), spotifyAlbumKey
-        );
-        const relevantAlbums = filterRelevant(albumPool, intent, 'album');
-        const albums = (relevantAlbums.length ? relevantAlbums : albumPool).slice(0, 12);
-
-        const artistPool = dedupeBy(
-          spotify.artists.concat(itunesArtists, songArtists), spotifyArtistKey
-        );
-        const relevantArtists = filterRelevant(artistPool, intent, 'artist');
-        const artists = relevantArtists.length ? relevantArtists : artistPool;
-        rememberStreams(songs.filter((song) => song.provider !== 'spotify'));
+        songs = rankTracks(songs, needle).slice(0, 40);
+        const artists = rankArtists(dedupeById(jio.artists.concat(itunesArtists, songArtists)), needle).slice(0, 12);
+        const albums = dedupeById(jio.albums).slice(0, 12);
+        rememberStreams(songs);
         return {
           success: true,
           results: songs,
           albums: albums,
-          artists: rankArtists(artists, queries[0] || needle).slice(0, 12),
+          artists: artists,
           source: 'online',
-          offline: false,
-          spotify: Boolean(spotify.available),
-          spotifyFirst: Boolean(spotify.tracks.length),
-          indianPriority: false
+          offline: false
         };
       } catch (error) {
         const local = localMatches(query);

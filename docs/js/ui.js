@@ -749,7 +749,7 @@
   function stopHero() { if (heroTimer) clearInterval(heroTimer); }
 
   const HOME_SHELF_SIZE = 18;
-  const LIBRARY_VIEWS = { all: 'playlists', downloads: 'local', albums: 'saved' };
+  const LIBRARY_VIEWS = { all: 'playlists', downloads: 'local', albums: 'saved', parts: 'parts' };
 
   /** De-duplicated source list for a classic horizontal Spotify-style shelf. */
   function fillShelf(primary, secondary, limit) {
@@ -1203,6 +1203,132 @@
       '<span class="genre-card__orb" aria-hidden="true"></span></button>').join('');
   }
 
+  function normSearchText(value) {
+    return String(value == null ? '' : value)
+      .toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function positiveNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? number : 0;
+  }
+
+  function playCountFor(item, type) {
+    const name = normSearchText(type === 'artist'
+      ? (item.name || item.title || item.artist)
+      : (item.title || item.name));
+    const artist = normSearchText(type === 'artist' ? name : (item.artist || ''));
+    if (!name) return 0;
+    const events = (MV.store.state.playEvents || []);
+    return events.reduce((total, event) => {
+      const title = normSearchText(event.title);
+      const eventArtist = normSearchText(event.artist);
+      if (type === 'artist') {
+        return total + (eventArtist === name || eventArtist.indexOf(name) >= 0 ? 1 : 0);
+      }
+      const titleMatch = title === name || title.indexOf(name) >= 0;
+      const artistMatch = !artist || eventArtist === artist || eventArtist.indexOf(artist) >= 0;
+      return total + (titleMatch && artistMatch ? 1 : 0);
+    }, 0);
+  }
+
+  function providerPopularity(item, type) {
+    const raw = item.raw || {};
+    let value = Math.max(
+      positiveNumber(item.popularity),
+      positiveNumber(item.listeners),
+      positiveNumber(raw.popularity),
+      positiveNumber(raw.listeners)
+    );
+    if (type === 'artist') {
+      value = Math.max(
+        value,
+        positiveNumber(raw.followers && raw.followers.total),
+        positiveNumber(item.followers && item.followers.total)
+      );
+    } else {
+      value = Math.max(value, positiveNumber(raw.play_count), positiveNumber(raw.playCount));
+    }
+    // Spotify's 0-100 popularity is far smaller than listener counts, but
+    // still useful as a tie-breaker when both come from the same provider.
+    if (positiveNumber(raw.popularity) && value === positiveNumber(raw.popularity)) {
+      value *= 1000;
+    }
+    return value;
+  }
+
+  function popularityScore(item, type) {
+    const provider = providerPopularity(item, type);
+    const plays = playCountFor(item, type);
+    const source = String(item.provider || (item.raw && item.raw.provider) || '').toLowerCase();
+    const playableBonus = /jio|saavn/.test(source) ? 0.35 : 0;
+    return (provider ? Math.log10(1 + provider) * 1.4 : 0) +
+      (plays ? Math.log10(1 + plays) * 5 : 0) +
+      playableBonus;
+  }
+
+  function relevanceScore(item, type, query) {
+    const clean = String(query || '').trim().replace(/^(?:the|a|an)\s+/i, '').toLowerCase();
+    const wanted = normSearchText(clean.replace(/\s+(?:by|from)\s+.+$/i, ''));
+    if (!wanted) return 0;
+    const title = normSearchText(type === 'artist' ? (item.name || item.title) : (item.title || item.name));
+    const artist = normSearchText(type === 'artist' ? title : (item.artist || ''));
+    let score = 0;
+    if (title === wanted || artist === wanted) score += 8;
+    else if (title.indexOf(wanted) === 0 || artist.indexOf(wanted) === 0) score += 5;
+    else if (title.indexOf(wanted) >= 0 || artist.indexOf(wanted) >= 0) score += 3;
+    const tokens = wanted.split(/\s+/).filter((token) => token.length > 2);
+    if (tokens.length) {
+      const covered = tokens.filter((token) => title.indexOf(token) >= 0 || artist.indexOf(token) >= 0).length;
+      score += (covered / tokens.length) * 3;
+    }
+    if (String(query || '').trim().length <= 2) score += 0.5;
+    return score;
+  }
+
+  function searchRank(item, type, query) {
+    return relevanceScore(item, type, query) * 4 + popularityScore(item, type);
+  }
+
+  function rankResultItems(items, type, query) {
+    const list = Array.isArray(items) ? items : [];
+    return list
+      .map((item, index) => ({ item, index, score: searchRank(item, type, query) }))
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .map((entry) => entry.item);
+  }
+
+  function rankSearchResult(result, query) {
+    if (!result) return result;
+    const ranked = Object.assign({}, result);
+    ranked.songs = rankResultItems(result.songs, 'song', query);
+    ranked.artists = rankResultItems(result.artists, 'artist', query);
+    ranked.albums = rankResultItems(result.albums, 'album', query);
+    return ranked;
+  }
+
+  function artistsFromSongs(songs) {
+    const seen = Object.create(null);
+    const artists = [];
+    (songs || []).forEach((song) => {
+      const name = String(song.artist || (song.artists && song.artists[0] && song.artists[0].name) || '').trim();
+      const key = normSearchText(name);
+      if (!name || !key || seen[key]) return;
+      seen[key] = true;
+      artists.push({
+        id: 'derived-artist-' + key,
+        name: name,
+        title: name,
+        cover: song.cover || song.image,
+        raw: song.raw
+      });
+    });
+    return artists;
+  }
+
   function topSongFor(artist, songs) {
     const name = String(artist.name || artist.title || '').toLowerCase().trim();
     const list = songs || [];
@@ -1245,8 +1371,8 @@
     return null;
   }
 
-  function topResultCard(result, query) {
-    const top = topResultFor(result, query);
+  function topResultCard(result, query, forced) {
+    const top = forced || topResultFor(result, query);
     if (!top || !top.item) {
       return '<div class="top-result top-result--empty"><strong>No top match</strong><span>Try a different spelling or artist.</span></div>';
     }
@@ -1257,11 +1383,25 @@
     const action = top.type === 'Artist' ? 'open-artist'
       : (top.type === 'Album' ? 'open-album' : 'play-song');
     return '<article class="top-result" tabindex="0" role="button" data-action="' + action + '" data-key="' + key + '" aria-label="' + (top.type === 'Song' ? 'Play ' : 'Open ') + esc(title) + '">' +
-      '<div class="top-result__art">' + image(item.cover, title, false, item, 'song') + '</div>' +
+      '<div class="top-result__art">' + image(item.cover || item.image, title, false, item, top.type === 'Artist' ? 'artist' : 'song') + '</div>' +
       '<div class="top-result__copy"><span class="top-result__type">' + esc(top.type) + '</span>' +
       '<strong>' + esc(title) + '</strong><small>' + esc(subtitle) + '</small></div>' +
       '<button class="top-result__action" data-action="' + action + '" data-key="' + key + '" aria-label="' + (top.type === 'Song' ? 'Play ' : 'Open ') + esc(title) + '">' +
       (top.type === 'Song' ? icon('play') : '↗') + '</button></article>';
+  }
+
+  function topResultCards(result, query) {
+    const songs = rankResultItems(result && result.songs, 'song', query);
+    const artistSource = (result && result.artists && result.artists.length)
+      ? result.artists
+      : artistsFromSongs(songs);
+    const artists = rankResultItems(artistSource, 'artist', query);
+    const songTop = songs.length ? { item: songs[0], type: 'Song' } : null;
+    const artistTop = artists.length ? { item: artists[0], type: 'Artist' } : null;
+    return '<div class="top-result-grid">' +
+      topResultCard(result, query, songTop) +
+      topResultCard(result, query, artistTop) +
+      '</div>';
   }
 
   function renderResults() {
@@ -1288,7 +1428,7 @@
     el('search-status').textContent = result.songs.length + ' songs · ' + result.artists.length + ' artists · ' + result.albums.length + ' albums';
 
     const topHost = el('result-top');
-    if (topHost) topHost.innerHTML = topResultCard(result, query);
+    if (topHost) topHost.innerHTML = topResultCards(result, query);
 
     const songs = result.songs.slice(0, visible);
     const emptySongs = '<div class="empty-state"><span class="empty-state__icon">⌕</span><h3>No songs found</h3><p>Try another spelling or artist name.</p></div>';
@@ -1335,7 +1475,7 @@
     el('search-status').textContent = 'Searching…';
     MV.store.addRecentSearch(clean);
     renderRecentlyExplored();
-    const result = await MV.api.search(clean);
+    const result = rankSearchResult(await MV.api.search(clean), clean);
     MV.searchState = { query: clean, result, visibleSongs: 30 };
     renderResults();
   }
@@ -1360,6 +1500,19 @@
       '<button class="playlist-card__menu" data-action="remove-saved" data-key="' + key + '" aria-label="Remove saved album">×</button></article>';
   }
 
+  function partCard(part) {
+    const key = ref(part);
+    const label = part.name || part.line || part.title || 'Saved part';
+    const lyric = part.line || label;
+    return '<article class="part-row">' +
+      '<button class="part-row__play" data-action="play-part" data-key="' + key + '" aria-label="Play part ' + esc(label) + '">' + icon('play') + '</button>' +
+      '<span class="part-row__art">' + image(part.track && part.track.cover, label, false, part.track, 'song') + '</span>' +
+      '<span class="part-row__copy"><strong>' + esc(label) + '</strong>' +
+      '<small>' + esc(lyric) + ' · ' + esc((part.track && part.track.title) || 'Song') + ' · ' + fmt(part.start) + '–' + fmt(part.end) + '</small></span>' +
+      '<button class="part-row__remove" data-action="remove-part" data-key="' + key + '" aria-label="Remove saved part ' + esc(label) + '">×</button>' +
+      '</article>';
+  }
+
   function libraryEmpty(icon, title, copy) {
     return '<div class="empty-state"><span class="empty-state__icon">' + icon + '</span><h3>' + title + '</h3><p>' + copy + '</p></div>';
   }
@@ -1374,6 +1527,8 @@
     const view = LIBRARY_VIEWS[filter] || filter;
     el('liked-count').textContent = state.liked.length + ' songs';
     el('saved-count').textContent = state.savedAlbums.length + ' albums';
+    const partsCount = el('parts-count');
+    if (partsCount) partsCount.textContent = state.savedParts.length + ' saved parts';
     document.querySelectorAll('[data-library-tab]').forEach((tab) =>
       tab.classList.toggle('is-active', tab.dataset.libraryTab === filter));
     document.querySelectorAll('.library-tab[data-library-tab]').forEach((tab) =>
@@ -1390,12 +1545,16 @@
     const local = MV.localSongs.length
       ? '<div class="song-list">' + MV.localSongs.map((song, i) => songRow(song, i)).join('') + '</div>'
       : libraryEmpty('⌁', 'No local songs found', 'Choose your music folder from Settings to scan your collection.');
+    const parts = state.savedParts.length
+      ? '<div class="part-list">' + state.savedParts.map(partCard).join('') + '</div>'
+      : libraryEmpty('⌖', 'No saved parts yet', 'Tap the first and last words — even across lines — then use Preview or Save.');
 
     const panel = el('library-panel');
     if (filter === 'all') {
       panel.innerHTML = librarySection('Playlists', '<div class="grid-rail">' + playlists + '</div>') +
         librarySection('Liked songs', liked) +
         librarySection('Albums', saved) +
+        librarySection('PARTS', parts) +
         librarySection('Downloads', local);
     } else if (view === 'playlists') {
       panel.innerHTML = '<div class="grid-rail">' + playlists + '</div>';
@@ -1403,6 +1562,8 @@
       panel.innerHTML = liked;
     } else if (view === 'saved') {
       panel.innerHTML = saved;
+    } else if (view === 'parts') {
+      panel.innerHTML = parts;
     } else {
       panel.innerHTML = local;
     }
@@ -3115,6 +3276,15 @@
           event.stopPropagation();
           MV.api.removeSavedAlbum(item);
           renderAll(); toast('Removed from saved albums.');
+          break;
+        case 'play-part':
+          event.stopPropagation();
+          if (item) MV.player.playSegment(item.track, item.start, item.end);
+          break;
+        case 'remove-part':
+          event.stopPropagation();
+          MV.store.removePart(item && item.id);
+          toast('Removed saved part.');
           break;
         case 'like-song':
           event.stopPropagation();

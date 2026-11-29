@@ -21,6 +21,7 @@
     },
     liked: [],
     savedAlbums: [],
+    savedParts: [],
     playlists: [],
     recentSearches: [],
     recentlyPlayed: [],
@@ -167,6 +168,51 @@
         !sameId(album.id, key) && !sameId(album.album_key, key) &&
         !(typeof albumOrKey !== 'string' && typeof albumOrKey !== 'number' && sameId(album.id, albumOrKey && albumOrKey.id)));
       save();
+    },
+
+    /* ---------------- saved song parts ---------------- */
+    getPart(id) {
+      return state.savedParts.find((part) => sameId(part.id, id)) || null;
+    },
+
+    /** Persist a word-level preview range, with an optional user-chosen name. */
+    savePart(track, line, start, end, name) {
+      if (!track || !line) return null;
+      const begin = Math.max(0, Math.round((Number(start) || 0) * 10) / 10);
+      const finish = Math.max(begin + 0.5, Math.round((Number(end) || begin + 5) * 10) / 10);
+      const text = String(line).trim().slice(0, 300);
+      const customName = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      const index = state.savedParts.findIndex((part) =>
+        sameId(part.track && part.track.id, track.id) &&
+        Math.abs(Number(part.start) - begin) < 0.2 &&
+        Math.abs(Number(part.end) - finish) < 0.2);
+      if (index >= 0) {
+        const existing = state.savedParts.splice(index, 1)[0];
+        existing.line = text;
+        existing.name = customName || existing.name || text.slice(0, 60);
+        existing.createdAt = Date.now();
+        state.savedParts.unshift(existing);
+        save('part');
+        return existing;
+      }
+      const part = {
+        id: uid('part'),
+        track: compact(track),
+        line: text,
+        name: customName || text.slice(0, 60),
+        start: begin,
+        end: finish,
+        createdAt: Date.now()
+      };
+      state.savedParts.unshift(part);
+      if (state.savedParts.length > 200) state.savedParts.length = 200;
+      save('part');
+      return part;
+    },
+
+    removePart(id) {
+      state.savedParts = state.savedParts.filter((part) => !sameId(part.id, id));
+      save('part');
     },
 
     /* ---------------- playlists ---------------- */

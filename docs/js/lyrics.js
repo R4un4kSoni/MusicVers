@@ -26,6 +26,13 @@
   let totalNode = null;
   let micButton = null;
   let playButton = null;
+  let partHint = null;
+  let partHintText = null;
+  let partName = null;
+  let partPreview = null;
+  let partSave = null;
+  let partCancel = null;
+  let partSelection = null;
 
   let currentKey = '';
   let currentTrack = null;
@@ -84,6 +91,225 @@
   function fmt(seconds) {
     const value = Math.max(0, Math.floor(Number(seconds) || 0));
     return Math.floor(value / 60) + ':' + String(value % 60).padStart(2, '0');
+  }
+
+  /* ---------------- saved parts (word range picker) ---------------- */
+
+  function lineWords(lineIndex) {
+    const line = currentLines[lineIndex];
+    if (!line) return [];
+    return Array.isArray(line.words) && line.words.length ? line.words : splitWords(line.text);
+  }
+
+  function wordTime(lineIndex, wordIndex) {
+    const word = lineWords(lineIndex)[wordIndex];
+    const raw = word && word.time;
+    if (raw == null) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  function positionBefore(a, b) {
+    return a.lineIndex !== b.lineIndex ? a.lineIndex < b.lineIndex : a.wordIndex < b.wordIndex;
+  }
+
+  function orderedBounds(a, b) {
+    return positionBefore(a, b) ? { first: a, last: b } : { first: b, last: a };
+  }
+
+  function nextWordTime(position) {
+    const sameLine = lineWords(position.lineIndex);
+    for (let index = position.wordIndex + 1; index < sameLine.length; index += 1) {
+      const time = wordTime(position.lineIndex, index);
+      if (time != null) return time;
+    }
+    for (let lineIndex = position.lineIndex + 1; lineIndex < currentLines.length; lineIndex += 1) {
+      const words = lineWords(lineIndex);
+      for (let index = 0; index < words.length; index += 1) {
+        const time = wordTime(lineIndex, index);
+        if (time != null) return time;
+      }
+      const line = currentLines[lineIndex];
+      if (line && line.time != null && Number.isFinite(Number(line.time))) return Number(line.time);
+    }
+    return null;
+  }
+
+  /** Build a preview range that may start and end on different lyric lines. */
+  function wordRange(startPosition, endPosition) {
+    const bounds = orderedBounds(startPosition, endPosition);
+    const start = wordTime(bounds.first.lineIndex, bounds.first.wordIndex);
+    if (start == null) return null;
+
+    const chunks = [];
+    let wordCount = 0;
+    for (let lineIndex = bounds.first.lineIndex; lineIndex <= bounds.last.lineIndex; lineIndex += 1) {
+      const words = lineWords(lineIndex);
+      const from = lineIndex === bounds.first.lineIndex ? bounds.first.wordIndex : 0;
+      const to = lineIndex === bounds.last.lineIndex ? bounds.last.wordIndex : words.length - 1;
+      const chunk = words.slice(from, to + 1).map((word) => word.text).filter(Boolean);
+      wordCount += chunk.length;
+      if (chunk.length) chunks.push(chunk.join(' '));
+    }
+    if (!wordCount) return null;
+
+    let end = nextWordTime(bounds.last);
+    if (end == null || end <= start) {
+      end = start + Math.max(0.8, Math.min(6, wordCount * 0.6));
+    }
+    end = Math.min(end, start + 30);
+    return {
+      start: start,
+      end: end,
+      text: chunks.join(' '),
+      first: bounds.first,
+      last: bounds.last,
+      wordCount: wordCount
+    };
+  }
+
+  function clearPartSelection() {
+    partSelection = null;
+    if (view) view.classList.remove('is-part-editing');
+    if (linesRoot) {
+      linesRoot.querySelectorAll('.is-part-line, .is-part-selected, .is-part-start, .is-part-end')
+        .forEach((node) => node.classList.remove(
+          'is-part-line', 'is-part-selected', 'is-part-start', 'is-part-end'
+        ));
+    }
+    if (partName) {
+      partName.value = '';
+      delete partName.dataset.touched;
+    }
+    if (partHint) partHint.hidden = true;
+  }
+
+  function paintPartSelection() {
+    if (!linesRoot) return;
+    linesRoot.querySelectorAll('.is-part-line, .is-part-selected, .is-part-start, .is-part-end')
+      .forEach((node) => node.classList.remove(
+        'is-part-line', 'is-part-selected', 'is-part-start', 'is-part-end'
+      ));
+    if (!partHint) return;
+    if (!partSelection || !partSelection.range) {
+      partHint.hidden = true;
+      return;
+    }
+    const bounds = orderedBounds(partSelection.start, partSelection.end);
+    let painted = 0;
+    for (let lineIndex = bounds.first.lineIndex; lineIndex <= bounds.last.lineIndex; lineIndex += 1) {
+      const lineNode = linesRoot.querySelector('.lyric-line[data-lyric-index="' + lineIndex + '"]');
+      if (!lineNode) continue;
+      painted += 1;
+      lineNode.classList.add('is-part-line');
+      const words = lineNode.querySelectorAll('.lyric-word');
+      const from = lineIndex === bounds.first.lineIndex ? bounds.first.wordIndex : 0;
+      const to = lineIndex === bounds.last.lineIndex ? bounds.last.wordIndex : words.length - 1;
+      for (let index = from; index <= to; index += 1) {
+        if (!words[index]) continue;
+        words[index].classList.add('is-part-selected');
+        if (lineIndex === bounds.first.lineIndex && index === bounds.first.wordIndex) {
+          words[index].classList.add('is-part-start');
+        }
+        if (lineIndex === bounds.last.lineIndex && index === bounds.last.wordIndex) {
+          words[index].classList.add('is-part-end');
+        }
+      }
+    }
+    if (!painted) { partHint.hidden = true; return; }
+    partHint.hidden = false;
+    if (partName && !partName.dataset.touched) {
+      partName.value = partSelection.range.text.slice(0, 60);
+    }
+    const lineCount = bounds.last.lineIndex - bounds.first.lineIndex + 1;
+    const wordLabel = partSelection.range.wordCount === 1 ? 'word' : 'words';
+    const lineLabel = lineCount === 1 ? 'line' : 'lines';
+    partHintText.textContent = 'Part ' + fmt(partSelection.range.start) + '–' +
+      fmt(partSelection.range.end) + ' · ' + partSelection.range.wordCount + ' ' + wordLabel +
+      ' / ' + lineCount + ' ' + lineLabel + ' — Preview or Save.';
+  }
+
+  function pickWord(event, wordNode) {
+    const lineNode = wordNode.closest && wordNode.closest('.lyric-line');
+    if (!lineNode) return;
+    const lineIndex = Number(lineNode.dataset.lyricIndex);
+    const wordIndex = Number(wordNode.dataset.wordIndex);
+    if (!currentLines[lineIndex] || currentLines[lineIndex].time == null) return;
+
+    const position = { lineIndex: lineIndex, wordIndex: wordIndex };
+    if (!partSelection) {
+      partSelection = {
+        start: position,
+        end: position,
+        range: wordRange(position, position)
+      };
+    } else {
+      partSelection.end = position;
+      partSelection.range = wordRange(partSelection.start, position);
+    }
+    if (!partSelection.range) { clearPartSelection(); return; }
+    // Part editing deliberately drops the zoom/blur word view so the exact
+    // selection is easy to read before saving.
+    if (view) view.classList.add('is-part-editing');
+    paintPartSelection();
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function currentPartTrack() {
+    return currentTrack || ((MV.player.snapshot && MV.player.snapshot()) || {}).current;
+  }
+
+  function previewPart() {
+    if (!partSelection || !partSelection.range) return;
+    const track = currentPartTrack();
+    if (!track) return;
+    MV.player.playSegment(track, partSelection.range.start, partSelection.range.end);
+  }
+
+  function saveSelection(playPreview) {
+    if (!partSelection || !partSelection.range) return;
+    const selection = partSelection;
+    const track = currentPartTrack();
+    if (!track) return;
+    const name = partName ? partName.value : '';
+    clearPartSelection();
+    MV.store.savePart(track, selection.range.text, selection.range.start, selection.range.end, name);
+    if (MV.ui && MV.ui.toast) {
+      MV.ui.toast(playPreview ? 'Part saved to PARTS — playing preview.' : 'Part saved to PARTS.');
+    }
+    if (playPreview) MV.player.playSegment(track, selection.range.start, selection.range.end);
+  }
+
+  function finalizePart() {
+    saveSelection(true);
+  }
+
+  function handleFocusOut() {
+    if (!partSelection) return;
+    // Tab/click focus can move between lines while choosing a multi-line
+    // range, so only leaving the lyric area entirely commits the part.
+    setTimeout(() => {
+      if (!partSelection) return;
+      const active = document.activeElement;
+      if (active && partHint && partHint.contains(active)) return;
+      if (active && linesRoot && linesRoot.contains(active)) return;
+      finalizePart();
+    }, 0);
+  }
+
+  function handleLyricClick(event) {
+    const wordNode = event.target.closest && event.target.closest('.lyric-word');
+    if (wordNode) { pickWord(event, wordNode); return; }
+    seekFromEvent(event);
+  }
+
+  /** Touch devices do not always blur a button, so pointer-leave saves too. */
+  function handleOutsidePointer(event) {
+    if (!partSelection || !linesRoot || !event.target || event.target.nodeType !== 1) return;
+    if (partHint && partHint.contains(event.target)) return;
+    if (linesRoot.contains(event.target)) return;
+    finalizePart();
   }
 
   function stampSeconds(match) {
@@ -280,6 +506,7 @@
 
   function renderLines() {
     if (!linesRoot) return;
+    clearPartSelection();
     if (!currentLines.length) {
       showMessage('Lyrics are not available for this song.');
       return;
@@ -554,6 +781,7 @@
 
   function close() {
     if (!view) return;
+    clearPartSelection();
     if (MV.ui && MV.ui.releaseFocus) MV.ui.releaseFocus(view, '#flow-lyrics-open, #top-flow');
     view.classList.remove('is-open');
     view.setAttribute('aria-hidden', 'true');
@@ -609,6 +837,20 @@
     elapsedNode = document.getElementById('lyrics-elapsed');
     totalNode = document.getElementById('lyrics-total');
     micButton = document.getElementById('lyrics-launch');
+    partHint = document.getElementById('lyrics-part-hint');
+    partHintText = document.getElementById('lyrics-part-hint-text');
+    partName = document.getElementById('lyrics-part-name');
+    if (partName) partName.addEventListener('input', () => { partName.dataset.touched = '1'; });
+    partPreview = document.getElementById('lyrics-part-preview');
+    partSave = document.getElementById('lyrics-part-save');
+    partCancel = document.getElementById('lyrics-part-cancel');
+    if (partPreview) partPreview.onclick = previewPart;
+    if (partSave) partSave.onclick = () => saveSelection(false);
+    if (partCancel) partCancel.onclick = () => {
+      clearPartSelection();
+      if (MV.player && MV.player.stopSegment) MV.player.stopSegment();
+      if (linesRoot) linesRoot.focus();
+    };
 
     const closeButton = document.getElementById('lyrics-close');
     if (closeButton) closeButton.onclick = close;
@@ -621,10 +863,12 @@
     const bar = document.getElementById('lyrics-progress');
     if (bar) bar.onclick = seekFromBar;
     if (linesRoot) {
-      linesRoot.addEventListener('click', seekFromEvent);
+      linesRoot.addEventListener('click', handleLyricClick);
+      linesRoot.addEventListener('focusout', handleFocusOut);
       linesRoot.addEventListener('wheel', pauseAutoScroll, { passive: true });
       linesRoot.addEventListener('touchstart', pauseAutoScroll, { passive: true });
     }
+    document.addEventListener('pointerdown', handleOutsidePointer, true);
     applySettings();
     updateMic();
   }

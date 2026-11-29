@@ -719,6 +719,7 @@
 
 .lib-tile--liked .lib-tile__icon { color: #c05252; }
 .lib-tile--saved .lib-tile__icon { color: #4b7fa8; }
+.lib-tile--parts .lib-tile__icon { color: var(--accent); }
 .lib-tile--create .lib-tile__icon { color: var(--accent); }
 
 .lib-tile__copy { display: block; position: relative; z-index: 1; }

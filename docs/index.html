@@ -14,13 +14,13 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=1190">
-  <link rel="stylesheet" href="css/layout.css?v=1190">
-  <link rel="stylesheet" href="css/components.css?v=1190">
-  <link rel="stylesheet" href="css/web.css?v=1190">
-  <link rel="stylesheet" href="css/mobile-redesign.css?v=1190">
-  <link rel="stylesheet" href="css/lyrics.css?v=1190">
-  <link rel="stylesheet" href="css/lyrics-published.css?v=1190" id="lyrics-published-css" disabled>
+  <link rel="stylesheet" href="css/base.css?v=1196">
+  <link rel="stylesheet" href="css/layout.css?v=1196">
+  <link rel="stylesheet" href="css/components.css?v=1196">
+  <link rel="stylesheet" href="css/web.css?v=1196">
+  <link rel="stylesheet" href="css/mobile-redesign.css?v=1196">
+  <link rel="stylesheet" href="css/lyrics.css?v=1196">
+  <link rel="stylesheet" href="css/lyrics-published.css?v=1196" id="lyrics-published-css" disabled>
 </head>
 
 <body>
@@ -321,14 +321,6 @@
               <div class="recent-popover" id="recent-searches" hidden></div>
             </form>
             <p class="search-hint">start search with Music Ablums and Artist Name</p>
-            <div class="quick-tags" id="quick-tags">
-              <span>Try</span>
-              <button data-query="Die For You Joji">Die For You</button>
-              <button data-query="Kesariya">Kesariya</button>
-              <button data-query="Blinding Lights">Blinding Lights</button>
-              <button data-query="The Weeknd">The Weeknd</button>
-            </div>
-
             <div class="search-mobile-sections">
               <section class="search-section">
                 <div class="search-section__head">
@@ -353,17 +345,6 @@
               </section>
             </div>
           </div>
-
-          <section class="shelf recommend-shelf" id="shelf-spotify-discover">
-            <div class="shelf-head">
-              <div>
-                <p class="eyebrow" id="spotify-discover-eyebrow">SPOTIFY RECOMMENDS</p>
-                <h2 id="spotify-discover-title">Start with a sound you like</h2>
-              </div>
-              <span class="recommend-source" id="spotify-discover-source">Connect Spotify for live picks</span>
-            </div>
-            <div class="rail rail--songs" id="spotify-discover-recs"></div>
-          </section>
 
           <section class="results" id="results" hidden>
             <div class="shelf-head results-head">
@@ -424,6 +405,17 @@
             </div>
             <div class="chip-row" id="genre-chips"></div>
           </section>
+
+          <section class="shelf recommend-shelf" id="shelf-spotify-discover">
+            <div class="shelf-head">
+              <div>
+                <p class="eyebrow" id="spotify-discover-eyebrow">SPOTIFY RECOMMENDS</p>
+                <h2 id="spotify-discover-title">Start with a sound you like</h2>
+              </div>
+              <span class="recommend-source" id="spotify-discover-source">Connect Spotify for live picks</span>
+            </div>
+            <div class="rail rail--songs" id="spotify-discover-recs"></div>
+          </section>
         </section>
 
         <!-- ---------------- LIBRARY ---------------- -->
@@ -447,6 +439,7 @@
             <button class="library-filter" data-library-tab="liked" role="tab" aria-selected="false">Liked Songs</button>
             <button class="library-filter" data-library-tab="downloads" role="tab" aria-selected="false">Downloads</button>
             <button class="library-filter" data-library-tab="albums" role="tab" aria-selected="false">Albums</button>
+            <button class="library-filter" data-library-tab="parts" role="tab" aria-selected="false">Parts</button>
           </div>
 
           <div class="library-tiles">
@@ -458,6 +451,11 @@
             <button class="lib-tile lib-tile--saved" data-library-tab="saved">
               <span class="lib-tile__icon"><span class="app-icon app-icon--bookmark-before" aria-hidden="true"></span></span>
               <span class="lib-tile__copy"><strong>Saved</strong><small id="saved-count">0 albums</small></span>
+              <span class="lib-tile__arrow">↗</span>
+            </button>
+            <button class="lib-tile lib-tile--parts" data-library-tab="parts">
+              <span class="lib-tile__icon"><span class="app-icon app-icon--bookmark-after" aria-hidden="true"></span></span>
+              <span class="lib-tile__copy"><strong>Parts</strong><small id="parts-count">0 saved parts</small></span>
               <span class="lib-tile__arrow">↗</span>
             </button>
             <button class="lib-tile lib-tile--create" id="lib-create">
@@ -472,6 +470,7 @@
               <button class="library-tab is-active" data-library-tab="playlists">Your playlist</button>
               <button class="library-tab" data-library-tab="liked">Liked</button>
               <button class="library-tab" data-library-tab="saved">Saved</button>
+              <button class="library-tab" data-library-tab="parts">PARTS</button>
               <button class="library-tab" data-library-tab="local">Local songs</button>
             </div>
             <button class="add-round" id="add-playlist" aria-label="Create playlist" title="Create a playlist"><span class="app-icon app-icon--plus-hexagon" aria-hidden="true"></span></button>
@@ -1093,7 +1092,16 @@
             <button class="lyrics-close" id="lyrics-close" aria-label="Close lyrics" title="Close lyrics"><span class="app-icon app-icon--cross-circle" aria-hidden="true"></span></button>
           </header>
           <div class="lyrics-stage">
-            <div class="lyrics-scroll" id="lyrics-lines" tabindex="0" aria-label="Lyrics, tap a line to jump there"></div>
+            <div class="lyrics-scroll" id="lyrics-lines" tabindex="0" aria-label="Lyrics, tap a line to jump there or tap words across lines to save a part"></div>
+          </div>
+          <div class="part-hint" id="lyrics-part-hint" hidden>
+            <span id="lyrics-part-hint-text"></span>
+            <div class="part-hint__actions">
+              <input type="text" id="lyrics-part-name" class="part-hint__name" maxlength="60" placeholder="Name this part" aria-label="Part name" autocomplete="off">
+              <button type="button" id="lyrics-part-preview">Preview</button>
+              <button type="button" id="lyrics-part-save">Save</button>
+              <button type="button" id="lyrics-part-cancel">Cancel</button>
+            </div>
           </div>
           <p class="lyrics-source" id="lyrics-source"></p>
         </section>
@@ -1138,20 +1146,20 @@
     <div class="toast-root" id="toast-root" aria-live="polite"></div>
   </div>
 
-  <script src="js/data.js?v=1190"></script>
-  <script src="js/artwork.js?v=1190"></script>
-  <script src="js/store.js?v=1190"></script>
-  <script src="js/web-seed.js?v=1190"></script>
-  <script src="js/web-jio-catalog.js?v=1190"></script>
-  <script src="js/spotify.js?v=1190"></script>
-  <script src="js/musicatlas.js?v=1190"></script>
-  <script src="js/web-api.js?v=1190"></script>
-  <script src="js/api.js?v=1190"></script>
-  <script src="js/player.js?v=1190"></script>
-  <script src="js/lyrics.js?v=1190"></script>
-  <script src="js/lyrics-published.js?v=1190"></script>
-  <script src="js/ui.js?v=1190"></script>
-  <script src="js/app.js?v=1190"></script>
+  <script src="js/data.js?v=1196"></script>
+  <script src="js/artwork.js?v=1196"></script>
+  <script src="js/store.js?v=1196"></script>
+  <script src="js/web-seed.js?v=1196"></script>
+  <script src="js/web-jio-catalog.js?v=1196"></script>
+  <script src="js/spotify.js?v=1196"></script>
+  <script src="js/musicatlas.js?v=1196"></script>
+  <script src="js/web-api.js?v=1196"></script>
+  <script src="js/api.js?v=1196"></script>
+  <script src="js/player.js?v=1196"></script>
+  <script src="js/lyrics.js?v=1196"></script>
+  <script src="js/lyrics-published.js?v=1196"></script>
+  <script src="js/ui.js?v=1196"></script>
+  <script src="js/app.js?v=1196"></script>
 </body>
 
 </html>
